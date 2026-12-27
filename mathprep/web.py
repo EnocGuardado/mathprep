@@ -123,6 +123,7 @@ def answer(request: Request, reply: str = Form("")) -> RedirectResponse:
                     state["history"].append("Correct!")
                     _finish(state, True)
                 else:
+                    state["unaided"] = False
                     state["history"].append(f"Not yet. {practice.next_help()}")
     return _redirect(token)
 
