@@ -23,6 +23,8 @@ pip install -r requirements.txt
 uvicorn mathprep.web:app
 ```
 
+Progress is saved in SQLite. `MATHPREP_DB` sets where the database is; without it the file is `mathprep.db` in the current folder. The page shows, for each level, how many problems you finished and how many you solved without help.
+
 Or run it in a container, as the homelab does:
 
 ```bash
