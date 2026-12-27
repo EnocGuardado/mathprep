@@ -5,7 +5,7 @@ import secrets
 from pathlib import Path
 
 from fastapi import FastAPI, Form, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from markdown import markdown as to_html
 
@@ -15,37 +15,113 @@ from .practice import Practice
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 
-LESSON = to_html(
-    (Path(__file__).parent.parent / "lessons" / "algebra-1" / "linear-equations.md").read_text(encoding="utf-8"),
-    extensions=["tables"],
-)
+RAW_LESSON = (Path(__file__).parent.parent / "lessons" / "algebra-1" / "linear-equations.md").read_text(encoding="utf-8")
+LESSON = to_html(RAW_LESSON, extensions=["tables"])
 
-_users: dict[str, Practice] = {}
+# One session per browser cookie: the current problem, its revealed help and the
+# feedback given so far. Everything lives here, so a POST can redirect to /
+# and the page the redirect shows is never empty.
+_users: dict[str, dict] = {}
 
 
-def _key(request: Request) -> str:
+def _state(request: Request) -> tuple[str, dict]:
     token = request.cookies.get("mathprep")
     if token is None or token not in _users:
         token = secrets.token_hex(16)
-        _users[token] = Practice(new_problem(1, random.Random()))
-    return token
+        _users[token] = {
+            "level": 1,
+            "practice": Practice(new_problem(1, random.Random())),
+            "history": [],
+            "answered": False,
+        }
+    return token, _users[token]
 
 
-def _response(request: Request, key: str, **extra) -> RedirectResponse:
-    practice = _users[key]
+def _new_problem(state: dict, level: int) -> None:
+    state["level"] = level
+    state["practice"] = Practice(new_problem(level, random.Random()))
+    state["history"] = []
+    state["answered"] = False
+
+
+def _redirect(token: str) -> RedirectResponse:
     response = RedirectResponse("/", status_code=303)
-    templates.TemplateResponse(
+    response.set_cookie("mathprep", token)
+    return response
+
+
+def _page(request: Request, token: str, state: dict):
+    practice = state["practice"]
+    response = templates.TemplateResponse(
         request,
         "index.html",
         {
             "title": "mathprep",
             "levels": LEVELS,
-            "level": 1,
+            "level": state["level"],
             "lesson": LESSON,
             "problem": str(practice.problem),
             "finished": practice.solution_shown,
-            **extra,
+            "answered": state["answered"],
+            "messages": state["history"],
         },
     )
-    response.set_cookie("mathprep", key)
+    response.set_cookie("mathprep", token)
     return response
+
+
+@app.get("/")
+def page(request: Request):
+    token, state = _state(request)
+    wanted = request.query_params.get("level")
+    if wanted is not None:
+        try:
+            level = int(wanted)
+        except ValueError:
+            level = state["level"]
+        if level in LEVELS and level != state["level"]:
+            _new_problem(state, level)
+    return _page(request, token, state)
+
+
+@app.get("/lesson")
+def lesson() -> Response:
+    return Response(RAW_LESSON, media_type="text/markdown")
+
+
+@app.post("/answer")
+def answer(request: Request, reply: str = Form("")) -> RedirectResponse:
+    token, state = _state(request)
+    practice = state["practice"]
+    if practice.solution_shown:
+        state["history"].append("The full solution is already shown.")
+    else:
+        try:
+            correct = practice.is_correct(reply)
+        except ValueError as error:
+            state["history"].append(str(error))
+        else:
+            if correct:
+                state["answered"] = True
+                state["history"].append("Correct!")
+            else:
+                state["history"].append(f"Not yet. {practice.next_help()}")
+    return _redirect(token)
+
+
+@app.post("/help")
+def help_(request: Request) -> RedirectResponse:
+    token, state = _state(request)
+    practice = state["practice"]
+    if practice.solution_shown:
+        state["history"].append("The full solution is already shown.")
+    else:
+        state["history"].append(practice.next_help())
+    return _redirect(token)
+
+
+@app.post("/next")
+def next_problem(request: Request) -> RedirectResponse:
+    token, state = _state(request)
+    _new_problem(state, state["level"])
+    return _redirect(token)
