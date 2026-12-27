@@ -1,7 +1,8 @@
 import unittest
 from fractions import Fraction
 
-from mathprep.practice import parse_answer
+from mathprep.linear import Equation
+from mathprep.practice import Practice, parse_answer
 
 
 class ParseAnswerTest(unittest.TestCase):
@@ -14,6 +15,24 @@ class ParseAnswerTest(unittest.TestCase):
         for text in ["", "x", "two", "3/0", "1e999999999", "2x"]:
             with self.subTest(text), self.assertRaises(ValueError):
                 parse_answer(text)
+
+
+class PracticeTest(unittest.TestCase):
+    def test_grades_the_answer(self):
+        practice = Practice(Equation(2, 3, 0, 11))
+
+        self.assertTrue(practice.is_correct("x = 4"))
+        self.assertFalse(practice.is_correct("7"))
+
+    def test_help_reveals_one_step_at_a_time(self):
+        practice = Practice(Equation(2, 3, 0, 11))
+
+        self.assertEqual("Hint: Subtract 3 from both sides.", practice.next_help())
+        self.assertFalse(practice.solution_shown)
+        self.assertEqual("That gives 2x = 8. Next: Divide both sides by 2.", practice.next_help())
+        self.assertFalse(practice.solution_shown)
+        self.assertEqual("That gives x = 4.", practice.next_help())
+        self.assertTrue(practice.solution_shown)
 
 
 if __name__ == "__main__":
