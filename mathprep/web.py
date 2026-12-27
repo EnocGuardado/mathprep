@@ -5,18 +5,21 @@ import secrets
 from pathlib import Path
 
 from fastapi import FastAPI, Form, Request
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from markdown import markdown as to_html
 
 from .linear import LEVELS, new_problem
 from .practice import Practice
 
+_ROOT = Path(__file__).parent.parent
 app = FastAPI()
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory=str(_ROOT / "templates"))
 
-RAW_LESSON = (Path(__file__).parent.parent / "lessons" / "algebra-1" / "linear-equations.md").read_text(encoding="utf-8")
-LESSON = to_html(RAW_LESSON, extensions=["tables"])
+LESSON = to_html(
+    (_ROOT / "lessons" / "algebra-1" / "linear-equations.md").read_text(encoding="utf-8"),
+    extensions=["tables"],
+)
 
 # One session per browser cookie: the current problem, its revealed help and the
 # feedback given so far. Everything lives here, so a POST can redirect to /
@@ -46,7 +49,7 @@ def _new_problem(state: dict, level: int) -> None:
 
 def _redirect(token: str) -> RedirectResponse:
     response = RedirectResponse("/", status_code=303)
-    response.set_cookie("mathprep", token)
+    response.set_cookie("mathprep", token, httponly=True, samesite="lax")
     return response
 
 
@@ -66,7 +69,7 @@ def _page(request: Request, token: str, state: dict):
             "messages": state["history"],
         },
     )
-    response.set_cookie("mathprep", token)
+    response.set_cookie("mathprep", token, httponly=True, samesite="lax")
     return response
 
 
@@ -84,39 +87,36 @@ def page(request: Request):
     return _page(request, token, state)
 
 
-@app.get("/lesson")
-def lesson() -> Response:
-    return Response(RAW_LESSON, media_type="text/markdown")
-
-
 @app.post("/answer")
 def answer(request: Request, reply: str = Form("")) -> RedirectResponse:
     token, state = _state(request)
-    practice = state["practice"]
-    if practice.solution_shown:
-        state["history"].append("The full solution is already shown.")
-    else:
-        try:
-            correct = practice.is_correct(reply)
-        except ValueError as error:
-            state["history"].append(str(error))
+    if not state["answered"]:
+        practice = state["practice"]
+        if practice.solution_shown:
+            state["history"].append("The full solution is already shown.")
         else:
-            if correct:
-                state["answered"] = True
-                state["history"].append("Correct!")
+            try:
+                correct = practice.is_correct(reply)
+            except ValueError as error:
+                state["history"].append(str(error))
             else:
-                state["history"].append(f"Not yet. {practice.next_help()}")
+                if correct:
+                    state["answered"] = True
+                    state["history"].append("Correct!")
+                else:
+                    state["history"].append(f"Not yet. {practice.next_help()}")
     return _redirect(token)
 
 
 @app.post("/help")
 def help_(request: Request) -> RedirectResponse:
     token, state = _state(request)
-    practice = state["practice"]
-    if practice.solution_shown:
-        state["history"].append("The full solution is already shown.")
-    else:
-        state["history"].append(practice.next_help())
+    if not state["answered"]:
+        practice = state["practice"]
+        if practice.solution_shown:
+            state["history"].append("The full solution is already shown.")
+        else:
+            state["history"].append(practice.next_help())
     return _redirect(token)
 
 
