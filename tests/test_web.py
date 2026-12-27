@@ -19,7 +19,13 @@ _SCORES = re.compile(r'Level (\d+): [^<]*</a> \((\d+) finished, (\d+) without he
 
 class WebTest(unittest.TestCase):
     def setUp(self) -> None:
+        self._database = tempfile.TemporaryDirectory()
+        os.environ["MATHPREP_DB"] = str(Path(self._database.name) / "progress.db")
         self.client = TestClient(app)
+
+    def tearDown(self) -> None:
+        del os.environ["MATHPREP_DB"]
+        self._database.cleanup()
 
     def state(self) -> dict:
         """The server-side session for this browser."""
