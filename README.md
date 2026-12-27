@@ -23,6 +23,13 @@ pip install -r requirements.txt
 uvicorn mathprep.web:app
 ```
 
+Or run it in a container, as the homelab does:
+
+```bash
+docker build -t mathprep . && ./smoke-test.sh mathprep
+docker run --rm -p 8080:8080 mathprep
+```
+
 ## How it works
 
 1. **Lesson:** a short explanation with worked examples.
