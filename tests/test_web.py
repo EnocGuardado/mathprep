@@ -1,5 +1,6 @@
 """The web page: lesson, one problem, check, step-by-step help, next, progress."""
 
+import os
 import re
 import tempfile
 import unittest
