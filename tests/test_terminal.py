@@ -45,6 +45,11 @@ class TerminalTest(unittest.TestCase):
         self.assertIn("Problem 2", output)
         self.assertIn("Solved without help: 0 of 1", output)
 
+    def test_offers_a_similar_problem_after_the_full_solution(self):
+        output = play("h", "h", "h")
+
+        self.assertIn("Try a similar one:\nProblem 2", output)
+
     def test_shows_the_lesson(self):
         self.assertIn("# Solving linear equations", play("l"))
 
