@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ title }}</title>
+    <style>
+      body { font-family: sans-serif; max-width: 45em; margin: 1em auto; padding: 0 1em; line-height: 1.5; }
+      main { border: 1px solid #ccc; border-radius: 8px; padding: 0 1em; margin: 1em 0; }
+      .problem { font-size: 1.5em; }
+      .message { font-weight: bold; }
+      form { display: inline; }
+    </style>
+  </head>
+  <body>
+    <h1>mathprep</h1>
+    <p>
+      {% for number, name in levels.items() %}
+        <a href="/?level={{ number }}">Level {{ number }}: {{ name }}</a>{{ ", " if not loop.last }}
+      {% endfor %}
+    </p>
+    {% if message %}<p class="message">{{ message }}</p>{% endif %}
+    <main>
+      <p class="problem">{{ problem }}</p>
+      {% if finished %}
+        <p>The full solution is shown above. Try another one.</p>
+        <form method="post" action="/next"><button>{{ button or "Next problem" }}</button></form>
+      {% else %}
+        <form method="post" action="/answer">
+          <label>x = <input name="reply" autofocus /></label>
+          <button>Check</button>
+        </form>
+        <form method="post" action="/help"><button>Help</button></form>
+      {% endif %}
+    </main>
+    <h2>Lesson</h2>
+    {{ lesson | safe }}
+  </body>
+</html>
