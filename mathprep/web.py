@@ -125,6 +125,8 @@ def answer(request: Request, reply: str = Form("")) -> RedirectResponse:
                 else:
                     state["unaided"] = False
                     state["history"].append(f"Not yet. {practice.next_help()}")
+                    if practice.solution_shown:
+                        _finish(state, False)
     return _redirect(token)
 
 
