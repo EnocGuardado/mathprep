@@ -56,8 +56,8 @@ def _new_problem(state: dict, level: int) -> None:
 
 def _finish(state: dict, solved_without_help: bool) -> None:
     """Record the problem once, whether the page is visited again or not."""
-    if solved_without_help and not state["unaided"]:
-        state["unaided"] = True
+    if not solved_without_help:
+        state["unaided"] = False
     if not state["counted"]:
         progress.save(UNIT, state["level"], state["unaided"])
         state["counted"] = True
