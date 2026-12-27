@@ -229,6 +229,14 @@ class WebTest(unittest.TestCase):
 
         self.assertEqual({1: (1, 0)}, self.scores())
 
+    def test_a_correct_answer_after_the_hint_is_saved_as_aided(self) -> None:
+        self.client.get("/", params={"level": 1})
+        self.client.post("/help", follow_redirects=False)
+
+        self.client.post("/answer", data={"reply": self.answer()}, follow_redirects=False)
+
+        self.assertEqual({1: (1, 0)}, self.scores())
+
     def test_the_full_solution_is_saved_as_finished_but_aided(self) -> None:
         self.client.get("/", params={"level": 2})
         for _ in range(3):
