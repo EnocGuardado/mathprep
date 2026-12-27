@@ -1,8 +1,10 @@
-"""The web page: lesson, one problem, check, step-by-step help, next."""
+"""The web page: lesson, one problem, check, step-by-step help, next, progress."""
 
 import re
+import tempfile
 import unittest
 from fractions import Fraction
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -11,6 +13,7 @@ from mathprep.linear import Equation, solve
 from mathprep.web import app
 
 _MESSAGES = re.compile(r'<p class="message">(.*?)</p>')
+_SCORES = re.compile(r'\((\d+) finished, (\d+) without help\)')
 
 
 class WebTest(unittest.TestCase):
@@ -27,6 +30,10 @@ class WebTest(unittest.TestCase):
     def messages(self) -> list[str]:
         """The feedback and revealed steps, as the page shows them."""
         return _MESSAGES.findall(self.client.get("/").text)
+
+    def scores(self) -> dict[int, tuple[int, int]]:
+        """The finished and unaided counts the page shows, per level."""
+        return {int(level): (int(finished), int(unaided)) for level, finished, unaided in _SCORES.findall(self.client.get("/").text)}
 
     def answer(self) -> str:
         """The answer to the current problem, computed by code."""
@@ -195,6 +202,64 @@ class WebTest(unittest.TestCase):
 
         self.assertEqual(["Correct!"], self.messages())
         self.assertNotIn('action="/answer"', self.client.get("/").text)
+
+    # -- saved progress ----------------------------------------------------
+
+    def test_a_correct_first_answer_is_saved_as_finished_and_unaided(self) -> None:
+        self.client.get("/", params={"level": 1})
+
+        self.client.post("/answer", data={"reply": self.answer()}, follow_redirects=False)
+
+        self.assertEqual({1: (1, 1)}, self.scores())
+        self.assertEqual({1: web.progress.Score(1, 1)}, web.progress.score(web.UNIT))
+
+    def test_a_correct_answer_after_help_is_saved_as_aided(self) -> None:
+        self.client.get("/", params={"level": 1})
+        self.client.post("/answer", data={"reply": self.wrong_answer()}, follow_redirects=False)
+
+        self.client.post("/answer", data={"reply": self.answer()}, follow_redirects=False)
+
+        self.assertEqual({1: (1, 0)}, self.scores())
+
+    def test_the_full_solution_is_saved_as_finished_but_aided(self) -> None:
+        self.client.get("/", params={"level": 2})
+        for _ in range(3):
+            self.client.post("/help", follow_redirects=False)
+
+        self.assertEqual({2: (1, 0)}, self.scores())
+
+    def test_each_problem_is_counted_once_even_if_the_form_is_sent_again(self) -> None:
+        self.client.get("/", params={"level": 1})
+        self.client.post("/answer", data={"reply": self.answer()}, follow_redirects=False)
+        self.assertEqual({1: (1, 1)}, self.scores())
+
+        self.client.post("/answer", data={"reply": self.answer()}, follow_redirects=False)
+        self.client.post("/help", follow_redirects=False)
+        self.client.post("/answer", data={"reply": self.wrong_answer()}, follow_redirects=False)
+
+        self.assertEqual({1: (1, 1)}, self.scores())
+
+    def test_progress_survives_an_app_restart(self) -> None:
+        self.client.get("/", params={"level": 1})
+        self.client.post("/answer", data={"reply": self.answer()}, follow_redirects=False)
+
+        self.client.cookies.clear()  # A new browser after the restart.
+        web._users.clear()  # The restart: the server remembers nothing.
+
+        self.assertEqual({1: (1, 1)}, self.scores())
+
+    def test_progress_is_not_tied_to_the_browser(self) -> None:
+        self.client.get("/", params={"level": 1})
+        self.client.post("/answer", data={"reply": self.answer()}, follow_redirects=False)
+
+        other = TestClient(app)  # Another device, without the cookie.
+
+        self.assertEqual({1: (1, 1)}, self.scores(other.get("/").text))
+
+    def test_a_problem_without_help_is_not_counted_as_finished(self) -> None:
+        self.client.get("/", params={"level": 1})
+
+        self.assertEqual({}, self.scores())
 
     # -- session and levels ------------------------------------------------
 
