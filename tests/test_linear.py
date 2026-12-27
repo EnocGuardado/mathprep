@@ -2,7 +2,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from mathprep.linear import Equation, solve
+from mathprep.linear import LEVELS, Equation, new_problem, solve
 
 
 class EquationTest(unittest.TestCase):
@@ -39,6 +39,30 @@ class SolveTest(unittest.TestCase):
             ["Add 2x to both sides.", "Add 4 to both sides.", "Divide both sides by 3."],
             [step.instruction for step in steps],
         )
+
+
+class NewProblemTest(unittest.TestCase):
+    def problems(self):
+        rng = random.Random(1)
+        for level in LEVELS:
+            for _ in range(2000):
+                yield level, new_problem(level, rng)
+
+    def test_every_step_keeps_the_original_solution(self):
+        for level, problem in self.problems():
+            x = solve(problem)[-1].result.d
+            for equation in [problem, *(step.result for step in solve(problem))]:
+                left, right = equation.a * x + equation.b, equation.c * x + equation.d
+                self.assertEqual(left, right, f"level {level}: {problem}")
+
+    def test_answers_are_small_whole_numbers(self):
+        for level, problem in self.problems():
+            x = Fraction(solve(problem)[-1].result.d)
+            self.assertTrue(x.denominator == 1 and abs(x) <= 10, f"{problem} gives {x}")
+
+    def test_each_level_needs_one_more_step(self):
+        for level, problem in self.problems():
+            self.assertEqual(level, len(solve(problem)), str(problem))
 
 
 if __name__ == "__main__":
