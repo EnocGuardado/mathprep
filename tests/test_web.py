@@ -237,6 +237,16 @@ class WebTest(unittest.TestCase):
 
         self.assertEqual({1: (1, 0)}, self.scores())
 
+    def test_two_wrong_answers_reach_the_solution_and_are_saved_as_finished_but_aided(self) -> None:
+        self.client.get("/", params={"level": 1})
+        self.client.post("/answer", data={"reply": self.wrong_answer()}, follow_redirects=False)
+
+        self.client.post("/answer", data={"reply": self.wrong_answer()}, follow_redirects=False)
+
+        html = self.client.get("/").text
+        self.assertIn("Try a similar one", html)
+        self.assertEqual({1: (1, 0)}, self.scores(html))
+
     def test_the_full_solution_is_saved_as_finished_but_aided(self) -> None:
         self.client.get("/", params={"level": 2})
         for _ in range(3):
