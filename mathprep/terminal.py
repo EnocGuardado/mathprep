@@ -43,4 +43,5 @@ def run(ask: Callable[[str], str], say: Callable[[str], None], level: int, rng: 
                 break
             helped = True
             say(f"Not yet. {practice.next_help()}")
+        solution_was_shown = practice.solution_shown
         finished += 1
