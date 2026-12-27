@@ -63,5 +63,18 @@ The tutor receives the verified solution with each question. If FreeLLMAPI is un
 1. **First unit, complete:** Algebra 1, solving linear equations. Lesson, practice, review and saved progress.
 2. AI tutor chat inside a problem.
 3. Deploy to the homelab.
-4. The rest of Algebra 1, then Algebra 2, Trigonometry, Precalculus and Calculus.
+4. More units, in the order below.
 5. Graphing problems and spaced review.
+
+## Which units come first
+
+The app supports review for a college math placement test, the ACCUPLACER Advanced Algebra and Functions test. When choosing a unit, its scope or its difficulty, favor what that test covers:
+
+1. Linear equations and inequalities, systems of equations
+2. Factoring and quadratics
+3. Functions
+4. Polynomial, rational and radical equations
+5. Exponents and logarithms
+6. Geometry and trigonometry
+
+Calculus is not on the test, so it comes last. Generate original problems; never copy published test questions.
