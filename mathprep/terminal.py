@@ -13,9 +13,12 @@ LESSON = Path(__file__).parent.parent / "lessons" / "algebra-1" / "linear-equati
 def run(ask: Callable[[str], str], say: Callable[[str], None], level: int, rng: random.Random) -> None:
     say(f"Level {level}: {LEVELS[level]}. Type your answer, h for help, l for the lesson, q to quit.")
     finished = unaided = 0
+    solution_was_shown = False
     while True:
         practice = Practice(new_problem(level, rng))
         helped = False
+        if solution_was_shown:
+            say("Try a similar one:")
         say(f"\nProblem {finished + 1}:  {practice.problem}")
         while not practice.solution_shown:
             reply = ask("x = ").strip()
