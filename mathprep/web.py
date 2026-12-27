@@ -10,7 +10,7 @@ from markdown import markdown as to_html
 from .linear import LEVELS, new_problem
 from .practice import Practice
 
-app = TestApp(app)
+app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 
 _LESSON = to_html(
