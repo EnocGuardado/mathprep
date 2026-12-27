@@ -15,7 +15,9 @@
     <h1>{{ title }}</h1>
     <p>
       {% for number, name in levels.items() %}
-        <a href="/?level={{ number }}">Level {{ number }}: {{ name }}</a>{% if not loop.last %}, {% endif %}
+        <a href="/?level={{ number }}">Level {{ number }}: {{ name }}</a>{%
+          if scores.get(number) %} ({{ scores[number].finished }} finished, {{ scores[number].unaided }} without help){% endif
+        %}{{ ", " if not loop.last }}
       {% endfor %}
     </p>
     <main>
