@@ -136,6 +136,7 @@ def help_(request: Request) -> RedirectResponse:
         if practice.solution_shown:
             state["history"].append("The full solution is already shown.")
         else:
+            state["unaided"] = False
             state["history"].append(practice.next_help())
             if practice.solution_shown:
                 _finish(state, False)
