@@ -1,0 +1,7 @@
+# The web page and its tests need these; the terminal needs none of them.
+fastapi==0.169.1
+uvicorn==0.58.0
+jinja2==3.1.6
+markdown==3.11.5
+python-multipart==0.0.37
+httpx2==2.18.2

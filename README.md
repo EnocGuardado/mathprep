@@ -16,6 +16,13 @@ python3 -m mathprep 3   # x on both sides
 
 Run the tests with `python3 -m unittest discover -t . -s tests`.
 
+Run the web page with:
+
+```bash
+pip install -r requirements.txt
+uvicorn mathprep.web:app
+```
+
 ## How it works
 
 1. **Lesson:** a short explanation with worked examples.
