@@ -31,9 +31,10 @@ class WebTest(unittest.TestCase):
         """The feedback and revealed steps, as the page shows them."""
         return _MESSAGES.findall(self.client.get("/").text)
 
-    def scores(self) -> dict[int, tuple[int, int]]:
-        """The finished and unaided counts the page shows, per level."""
-        return {int(level): (int(finished), int(unaided)) for level, finished, unaided in _SCORES.findall(self.client.get("/").text)}
+    def scores(self, html: str | None = None) -> dict[int, tuple[int, int]]:
+        """The finished and unaided counts a page shows, per level."""
+        html = self.client.get("/").text if html is None else html
+        return {int(level): (int(finished), int(unaided)) for level, finished, unaided in _SCORES.findall(html)}
 
     def answer(self) -> str:
         """The answer to the current problem, computed by code."""
