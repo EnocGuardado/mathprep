@@ -4,6 +4,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
@@ -46,7 +47,7 @@ class ProgressTest(unittest.TestCase):
         progress.save("linear-equations", 1, True)
 
         self.assertTrue(self.path.exists())
-        with sqlite3.connect(self.path) as connection:
+        with closing(sqlite3.connect(self.path)) as connection:
             time, unit, level, unaided = connection.execute("SELECT * FROM progress").fetchone()
 
         self.assertEqual("linear-equations", unit)
@@ -57,7 +58,7 @@ class ProgressTest(unittest.TestCase):
     def test_the_database_is_read_from_the_environment_variable(self) -> None:
         progress.save("linear-equations", 1, True)
 
-        with sqlite3.connect(self.path) as connection:
+        with closing(sqlite3.connect(self.path)) as connection:
             count = connection.execute("SELECT COUNT(*) FROM progress").fetchone()[0]
 
         self.assertEqual(1, count)
