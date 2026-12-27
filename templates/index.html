@@ -12,24 +12,27 @@
     </style>
   </head>
   <body>
-    <h1>mathprep</h1>
+    <h1>{{ title }}</h1>
     <p>
       {% for number, name in levels.items() %}
-        <a href="/?level={{ number }}">Level {{ number }}: {{ name }}</a>{{ ", " if not loop.last }}
+        <a href="/?level={{ number }}">Level {{ number }}: {{ name }}</a>{% if not loop.last %}, {% endif %}
       {% endfor %}
     </p>
-    {% if message %}<p class="message">{{ message }}</p>{% endif %}
     <main>
-      <p class="problem">{{ problem }}</p>
-      {% if finished %}
-        <p>The full solution is shown above. Try another one.</p>
-        <form method="post" action="/next"><button>{{ button or "Next problem" }}</button></form>
+      <p>Problem: <span class="problem">{{ problem }}</span></p>
+      {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+      {% if answered or finished %}
+        <form method="post" action="/next">
+          <button>{{ "Try a similar one" if finished else "Next problem" }}</button>
+        </form>
       {% else %}
         <form method="post" action="/answer">
           <label>x = <input name="reply" autofocus /></label>
           <button>Check</button>
         </form>
-        <form method="post" action="/help"><button>Help</button></form>
+        <form method="post" action="/help">
+          <button>Help</button>
+        </form>
       {% endif %}
     </main>
     <h2>Lesson</h2>
