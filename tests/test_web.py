@@ -13,7 +13,7 @@ from mathprep.linear import Equation, solve
 from mathprep.web import app
 
 _MESSAGES = re.compile(r'<p class="message">(.*?)</p>')
-_SCORES = re.compile(r'\((\d+) finished, (\d+) without help\)')
+_SCORES = re.compile(r'Level (\d+): [^<]*</a> \((\d+) finished, (\d+) without help\)')
 
 
 class WebTest(unittest.TestCase):
