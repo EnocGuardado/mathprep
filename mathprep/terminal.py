@@ -19,7 +19,9 @@ def run(ask: Callable[[str], str], say: Callable[[str], None], level: int, rng: 
         helped = False
         if solution_was_shown:
             say("Try a similar one:")
-        say(f"\nProblem {finished + 1}:  {practice.problem}")
+            say(f"Problem {finished + 1}:  {practice.problem}")
+        else:
+            say(f"\nProblem {finished + 1}:  {practice.problem}")
         while not practice.solution_shown:
             reply = ask("x = ").strip()
             if reply.lower() == "q":
