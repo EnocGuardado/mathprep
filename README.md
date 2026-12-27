@@ -2,7 +2,19 @@
 
 A personal math tutor: short lessons, then practice with step-by-step review. Algebra 1, Algebra 2, Trigonometry, Precalculus and Calculus.
 
-**Status:** planning. No app code yet.
+**Status:** the first unit, solving linear equations, works in a terminal. The web page and saved progress come next.
+
+## Try it
+
+Needs Python 3.11 or later and nothing else.
+
+```bash
+python3 -m mathprep 1   # one step
+python3 -m mathprep 2   # two steps
+python3 -m mathprep 3   # x on both sides
+```
+
+Run the tests with `python3 -m unittest discover -t . -s tests`.
 
 ## How it works
 
