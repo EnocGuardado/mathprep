@@ -32,11 +32,14 @@ jobs:
           docker run --rm -v "$RUNNER_TEMP:/scan:ro" \
             ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --input /scan/image.tar --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1
+      # Pull requests use a separate package, so they can never replace a released image.
       - name: Publish image
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
+          TARGET: ${{ github.event_name == 'push' && format('ghcr.io/enocguardado/mathprep:{0}', github.sha) || format('ghcr.io/enocguardado/mathprep-preview:{0}', github.event.pull_request.head.sha) }}
         run: |
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
-          docker push "$IMAGE:${{ github.sha }}"
+          docker tag "$IMAGE:$GITHUB_SHA" "$TARGET"
+          docker push "$TARGET"
