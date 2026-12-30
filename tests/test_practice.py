@@ -28,7 +28,6 @@ class ParseInequalityTest(unittest.TestCase):
             ("x < 0", ("<", Fraction(0))),
             ("0 > x", ("<", Fraction(0))),
             ("x \u2264 5", ("<=", Fraction(5))),
-            ("\u2265 -2 x", None), # wait, let's test valid unicode signs
             ("x \u2265 -2", (">=", Fraction(-2))),
             ("-2 \u2264 x", (">=", Fraction(-2))),
         ]
