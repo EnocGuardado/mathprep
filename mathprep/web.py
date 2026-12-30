@@ -10,7 +10,6 @@ from fastapi.templating import Jinja2Templates
 from markdown import markdown as to_html
 
 from . import progress
-from .linear import new_problem
 from .practice import Practice
 from .units import UNITS
 
