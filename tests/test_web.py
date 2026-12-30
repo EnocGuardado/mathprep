@@ -219,7 +219,7 @@ class WebTest(unittest.TestCase):
         self.client.post("/answer", data={"reply": self.answer()}, follow_redirects=False)
 
         self.assertEqual({1: (1, 1)}, self.scores())
-        self.assertEqual({1: web.progress.Score(1, 1)}, web.progress.score(web.UNITS[0].slug))
+        self.assertEqual({1: web.progress.Score(1, 1)}, web.progress.score(web.UNIT.slug))
 
     def test_a_correct_answer_after_help_is_saved_as_aided(self) -> None:
         self.client.get("/", params={"level": 1})
