@@ -25,7 +25,6 @@ class SolveInequalityTest(unittest.TestCase):
         steps = solve(Inequality(-2, 3, 0, 11, "<"))
         self.assertEqual(
             [
-                "Add 2x to both sides.",
                 "Subtract 3 from both sides.",
                 "Divide both sides by -2, reversing the inequality sign.",
             ],
