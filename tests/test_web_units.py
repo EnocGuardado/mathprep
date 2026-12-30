@@ -79,7 +79,10 @@ class WebUnitsTest(unittest.TestCase):
 
         html = self.page()
         self.assertEqual(["Correct!"], self.messages(html))
-        self.assertEqual({1: (1, 1)}, web.progress.score("linear-inequalities"))
+        self.assertEqual(
+            {1: web.progress.Score(1, 1)},
+            web.progress.score("linear-inequalities"),
+        )
         self.assertEqual({}, web.progress.score("linear-equations"))
 
     def test_typing_a_number_gets_the_inequality_message_and_no_hint(self) -> None:
