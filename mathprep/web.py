@@ -175,16 +175,8 @@ def help_(request: Request) -> RedirectResponse:
     return _redirect(token)
 
 
-def _unit_from_slug(slug: str) -> "Unit":
-    for u in UNITS:
-        if u.slug == slug:
-            return u
-    return DEFAULT_UNIT
-
-
 @app.post("/next")
 def next_problem(request: Request) -> RedirectResponse:
     token, state = _state(request)
-    unit = _unit_from_slug(state["unit"])
-    _new_problem(state, unit, state["level"])
+    _new_problem(state, _unit(state["unit"]), state["level"])
     return _redirect(token)
