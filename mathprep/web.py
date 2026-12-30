@@ -11,28 +11,35 @@ from markdown import markdown as to_html
 
 from . import progress
 from .practice import Practice
-from .units import UNITS
+from .units import UNITS, Unit
 
+UNIT = UNITS[0]  # Only the default unit; each user keeps their own in the state.
 _ROOT = Path(__file__).parent.parent
 app = FastAPI()
 templates = Jinja2Templates(directory=str(_ROOT / "templates"))
 
-# Load the lesson of every unit into a dict by slug, instead of a single LESSON.
-_UNITS_LESSONS: dict[str, str] = {}
-for unit in UNITS:
-    _UNITS_LESSONS[unit.slug] = to_html(
+# The lesson of every unit, loaded once, by slug.
+_LESSONS: dict[str, str] = {
+    unit.slug: to_html(
         (_ROOT / "lessons" / "algebra-1" / f"{unit.slug}.md").read_text(encoding="utf-8"),
         extensions=["tables"],
     )
+    for unit in UNITS
+}
 
-# The default unit is the first one; keep a reference for the template.
-DEFAULT_UNIT = UNITS[0]
+
+def _unit(slug: str) -> Unit:
+    """The unit with this slug, or the default if the slug is unknown."""
+    for unit in UNITS:
+        if unit.slug == slug:
+            return unit
+    return UNIT
 
 
-# One session per browser cookie: the current problem, its revealed help and the
-# feedback given so far. Everything lives here, so a POST can redirect to /
-# and the page the redirect shows is never empty. Finished problems are counted
-# in the database, so progress does not depend on this cookie or this process.
+# One session per browser cookie: the current unit, problem, its revealed help
+# and the feedback given so far. Everything lives here, so a POST can redirect
+# to / and the page the redirect shows is never empty. Finished problems are
+# counted in the database, so progress does not depend on this cookie or process.
 _users: dict[str, dict] = {}
 
 
@@ -41,9 +48,9 @@ def _state(request: Request) -> tuple[str, dict]:
     if token is None or token not in _users:
         token = secrets.token_hex(16)
         _users[token] = {
-            "unit": DEFAULT_UNIT.slug,
+            "unit": UNIT.slug,
             "level": 1,
-            "practice": Practice(DEFAULT_UNIT.new_problem(1, random.Random())),
+            "practice": Practice(UNIT.new_problem(1, random.Random())),
             "history": [],
             "answered": False,
             "unaided": True,
@@ -52,7 +59,7 @@ def _state(request: Request) -> tuple[str, dict]:
     return token, _users[token]
 
 
-def _new_problem(state: dict, unit: "Unit", level: int) -> None:
+def _new_problem(state: dict, unit: Unit, level: int) -> None:
     state["level"] = level
     state["practice"] = Practice(unit.new_problem(level, random.Random()))
     state["history"] = []
@@ -76,7 +83,7 @@ def _redirect(token: str) -> RedirectResponse:
     return response
 
 
-def _page(request: Request, token: str, state: dict, unit: "Unit"):
+def _page(request: Request, token: str, state: dict, unit: Unit):
     practice = state["practice"]
     response = templates.TemplateResponse(
         request,
@@ -88,7 +95,7 @@ def _page(request: Request, token: str, state: dict, unit: "Unit"):
             "answer_label": unit.answer_label,
             "levels": unit.levels,
             "level": state["level"],
-            "lesson": _UNITS_LESSONS[state["unit"]],
+            "lesson": _LESSONS[state["unit"]],
             "problem": str(practice.problem),
             "finished": practice.solution_shown,
             "answered": state["answered"],
@@ -103,37 +110,28 @@ def _page(request: Request, token: str, state: dict, unit: "Unit"):
 @app.get("/")
 def page(request: Request):
     token, state = _state(request)
-    # Figure out which unit the user wants.
-    wanted_unit_slug = request.query_params.get("unit")
-    chosen_unit = None
-    if wanted_unit_slug is not None:
-        # Find the unit with that slug.
-        for u in UNITS:
-            if u.slug == wanted_unit_slug:
-                chosen_unit = u
+    # ?unit=<slug> switches to that unit and starts a new level 1 problem.
+    # Choosing the current unit again keeps the current problem. An unknown
+    # slug is ignored, and so is a missing ?unit=.
+    wanted = request.query_params.get("unit")
+    if wanted is not None:
+        for unit in UNITS:
+            if unit.slug == wanted:
+                if state["unit"] != unit.slug:
+                    state["unit"] = unit.slug
+                    _new_problem(state, unit, 1)
                 break
-    # If no known unit was chosen, use the default.
-    if chosen_unit is None:
-        chosen_unit = DEFAULT_UNIT
-
-    # If the chosen unit is different from the stored one, reset to level 1.
-    if state["unit"] != chosen_unit.slug:
-        state["unit"] = chosen_unit.slug
-        state["level"] = 1
-        _new_problem(state, chosen_unit, 1)
-    elif request.query_params.get("level") is not None:
-        # ?level= was given and stays in the current unit.
+    unit = _unit(state["unit"])
+    # ?level= still works, and stays in the current unit.
+    wanted = request.query_params.get("level")
+    if wanted is not None:
         try:
-            level = int(request.query_params["level"])
+            level = int(wanted)
         except ValueError:
             level = state["level"]
-        if level in chosen_unit.levels and level != state["level"]:
-            _new_problem(state, chosen_unit, level)
-    else:
-        # No level param: keep the current level.
-        pass
-
-    return _page(request, token, state, chosen_unit)
+        if level in unit.levels and level != state["level"]:
+            _new_problem(state, unit, level)
+    return _page(request, token, state, unit)
 
 
 @app.post("/answer")
