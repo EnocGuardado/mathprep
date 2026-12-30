@@ -1,10 +1,8 @@
 """Units: collections of lessons and practice problems."""
 
 from dataclasses import dataclass
-from pathlib import Path
 
-from . import practice
-from .linear import LEVELS, new_problem
+from .linear import LEVELS
 
 
 @dataclass(frozen=True)
