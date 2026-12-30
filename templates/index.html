@@ -19,7 +19,7 @@
       {% set names = [] %}
       {% for u in units %}
         {% if u.slug == unit %}
-          {% set names = names + [u.name | e] %}
+          {% set names = names + [u.name] %}
         {% else %}
           {% set names = names + ['<a href="/?unit={{ u.slug }}">{{ u.name }}</a>'] %}
         {% endif %}
