@@ -87,16 +87,19 @@ class WebUnitsTest(unittest.TestCase):
         self.assertIn(response.status_code, (302, 200))
 
     def test_wrong_inequality_answer_shows_message(self) -> None:
-        """Typing '4' shows 'Type an inequality, such as x > 4 or x <= -3/2.' and no hint."""
-        self.client.get("/", params={"unit": "linear-inequalities"})
-        self.client.post("/answer", data={"reply": "4"}, follow_redirects=False)
-        html = self.client.get("/").text
-        messages = _MESSAGES.findall(html)
-        # The message should be about typing an inequality.
-        self.assertTrue(
-            any("Type an inequality" in m for m in messages),
-            f"Expected 'Type an inequality' message, got: {messages}",
-        )
+    """Typing '4' shows 'Type an inequality, such as x > 4 or x <= -3/2.' and no hint."""
+    self.client.get("/", params={"unit": "linear-inequalities"})
+    # Debug: print state after answer
+    self.client.post("/answer", data={"reply": "4"}, follow_redirects=False)
+    html = self.client.get("/").text
+    messages = _MESSAGES.findall(html)
+    print("=== HTML ===", html[:200])
+    print("=== Messages ===", messages)
+    # The message should be about typing an inequality.
+    self.assertTrue(
+        any("Type an inequality" in m for m in messages),
+        f"Expected 'Type an inequality' message, got: {messages}",
+    )
 
     # -- after /next and after ?level=2, the unit stays ----------------
 
