@@ -78,8 +78,9 @@ class SolveInequalityTest(unittest.TestCase):
     def test_step_counts_increase_with_level(self):
         rng = random.Random(1)
         for level in LEVELS:
-            prob = new_problem(level, rng)
-            self.assertEqual(level, len(solve(prob)), str(prob))
+            for _ in range(200):
+                prob = new_problem(level, rng)
+                self.assertEqual(level, len(solve(prob)), str(prob))
 
 
 if __name__ == "__main__":
