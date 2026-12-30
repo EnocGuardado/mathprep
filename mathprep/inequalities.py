@@ -43,12 +43,9 @@ def solve(inequality: Inequality) -> list[Step]:
 
     The steps mirror those in :func:`mathprep.linear.solve`:
 
-    1. Move all ``x`` terms to the left (or, if the left coefficient is
-       negative and there is no ``c`` term, move the ``x`` term to the right
-       first).
-    2. Move all constant terms to the right (or left, depending on the
-       previous step).
-    3. Divide by the original coefficient of ``x``.  Dividing by a negative
+    1. Move all ``x`` terms to the left.
+    2. Move all constant terms to the right.
+    3. Divide by the coefficient of ``x``.  Dividing by a negative
        number reverses the inequality sign, and the instruction explicitly
        mentions this.
     """
@@ -62,8 +59,7 @@ def solve(inequality: Inequality) -> list[Step]:
     if a == c:
         raise ValueError("needs exactly one solution")
     steps: list[Step] = []
-    original_a = a
-    # 1. Move x terms to the left (or to the right if a is negative and c == 0 and sign is strict).
+    # 1. Move x terms to the left.
     if c:
         moved_c = c
         a -= moved_c
@@ -75,17 +71,7 @@ def solve(inequality: Inequality) -> list[Step]:
                 Inequality(a, b, 0, d, sign),
             )
         )
-    elif a < 0 and sign in ("<", ">"):
-        # Add -a*x to both sides to move the term to the right (only for strict inequalities).
-        steps.append(
-            Step(
-                _remove(_side(abs(a), 0), a),
-                Inequality(0, b, -a, d, sign),
-            )
-        )
-        a = 0
-        c = -original_a
-    # 2. Move constant terms to the right (or left after the previous step).
+    # 2. Move constant terms to the right.
     if b:
         d -= b
         steps.append(
@@ -94,17 +80,17 @@ def solve(inequality: Inequality) -> list[Step]:
                 Inequality(a, 0, c, d, sign),
             )
         )
-    # 3. Divide by the original coefficient of x.
-    if original_a != 1:
+    # 3. Divide by the coefficient of x.
+    if a != 1:
         new_sign = sign
-        instr = f"Divide both sides by {original_a}."
-        if original_a < 0:
+        instr = f"Divide both sides by {a}."
+        if a < 0:
             new_sign = _reverse(sign)
-            instr = f"Divide both sides by {original_a}, reversing the inequality sign."
+            instr = f"Divide both sides by {a}, reversing the inequality sign."
         steps.append(
             Step(
                 instr,
-                Inequality(1, 0, 0, Fraction(d) / original_a, new_sign),
+                Inequality(1, 0, 0, Fraction(d) / a, new_sign),
             )
         )
     return steps
