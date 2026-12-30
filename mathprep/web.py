@@ -36,7 +36,7 @@ def _state(request: Request) -> tuple[str, dict]:
         token = secrets.token_hex(16)
         _users[token] = {
             "level": 1,
-            "practice": Practice(new_problem(1, random.Random())),
+            "practice": Practice(UNIT.new_problem(1, random.Random())),
             "history": [],
             "answered": False,
             "unaided": True,
@@ -47,7 +47,7 @@ def _state(request: Request) -> tuple[str, dict]:
 
 def _new_problem(state: dict, level: int) -> None:
     state["level"] = level
-    state["practice"] = Practice(new_problem(level, random.Random()))
+    state["practice"] = Practice(UNIT.new_problem(level, random.Random()))
     state["history"] = []
     state["answered"] = False
     state["unaided"] = True
