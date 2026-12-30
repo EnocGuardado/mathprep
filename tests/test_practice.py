@@ -24,7 +24,7 @@ class ParseInequalityTest(unittest.TestCase):
             ("x > -4", (">", Fraction(-4))),
             ("-4 < x", (">", Fraction(-4))),
             ("X >= 3/2", (">=", Fraction(3, 2))),
-            ("3/2 <= X", ("<=", Fraction(3, 2))),
+            ("3/2 <= X", (">=", Fraction(3, 2))),
             ("x < 0", ("<", Fraction(0))),
             ("0 > x", ("<", Fraction(0))),
             ("x \u2264 5", ("<=", Fraction(5))),
