@@ -30,18 +30,17 @@ def parse_inequality(text: str) -> tuple[str, Fraction]:
     if not match:
         raise ValueError("Type an inequality, such as x > 4 or x <= -3/2.")
     
+    sign_normalize = {"≤": "<=", "≥": ">="}
     if match.group(1) is not None:
-        sign = match.group(1)
+        sign = sign_normalize.get(match.group(1), match.group(1))
         number_str = match.group(2)
     else:
         number_str = match.group(3)
-        raw_sign = match.group(4)
+        raw_sign = sign_normalize.get(match.group(4), match.group(4))
         # Reverse sign if number is on the left, e.g. "-4 < x" means "x > -4"
-        reverse_map = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "≤": "≥", "≥": "≤"}
+        reverse_map = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
         sign = reverse_map[raw_sign]
         
-    sign_normalize = {"≤": "<=", "≥": ">="}
-    sign = sign_normalize.get(sign, sign)
     return sign, Fraction(number_str)
 
 
