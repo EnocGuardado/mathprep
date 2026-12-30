@@ -4,7 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from .linear import LEVELS, new_problem as _new_problem_func
+from mathprep.inequalities import LEVELS as INEQ_LEVELS, new_problem as new_inequality_problem
+from mathprep.linear import LEVELS as EQ_LEVELS, new_problem as new_equation_problem
 
 if TYPE_CHECKING:
     from .linear import Equation
@@ -19,13 +20,21 @@ class Unit:
     name: str
     levels: dict[int, str]
     new_problem: Callable[[int, "random.Random"], "Equation"]
+    answer_label: str = "x ="
 
 
 UNITS = [
     Unit(
         slug="linear-equations",
         name="Solving linear equations",
-        levels=LEVELS,
-        new_problem=_new_problem_func,
+        levels=EQ_LEVELS,
+        new_problem=new_equation_problem,
+    ),
+    Unit(
+        slug="linear-inequalities",
+        name="Solving linear inequalities",
+        levels=INEQ_LEVELS,
+        new_problem=new_inequality_problem,
+        answer_label="Answer (such as x > 4):",
     ),
 ]
