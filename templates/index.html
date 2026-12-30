@@ -16,15 +16,15 @@
 
     <!-- Units menu, above the levels -->
     <p>
-      {% set items = [] %}
+      {% set names = [] %}
       {% for u in units %}
         {% if u.slug == unit %}
-          {% set items = items | join + [u.name | e] is undefined ? [u.name | e] : items + [u.name | e] is undefined ? ... %}
+          {% set names = names + [u.name | e] %}
         {% else %}
-          {% set items = items + ['<a href="/?unit={{ u.slug }}">{{ u.name }}</a>'] %}
+          {% set names = names + ['<a href="/?unit={{ u.slug }}">{{ u.name }}</a>'] %}
         {% endif %}
       {% endfor %}
-      {{ ", ".join(items) }}
+      {{ ", ".join(names) }}
     </p>
 
     <p>
