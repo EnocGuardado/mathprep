@@ -1,0 +1,139 @@
+"""The web page with unit selection."""
+
+import os
+import re
+import tempfile
+import unittest
+from html import unescape
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from mathprep import web
+from mathprep.inequalities import Inequality, solve as solve_inequality
+from mathprep.web import app
+
+_MESSAGES = re.compile(r'<p class="message">(.*?)</p>')
+
+
+class WebUnitsTest(unittest.TestCase):
+    """Same setUp and tearDown as tests/test_web.py."""
+
+    def setUp(self) -> None:
+        self._database = tempfile.TemporaryDirectory()
+        os.environ["MATHPREP_DB"] = str(Path(self._database.name) / "progress.db")
+        self.client = TestClient(app)
+
+    def tearDown(self) -> None:
+        del os.environ["MATHPREP_DB"]
+        self._database.cleanup()
+
+    def state(self) -> dict:
+        """The server-side session for this browser."""
+        return web._users[self.client.cookies["mathprep"]]
+
+    def page(self, **params) -> str:
+        """The page text, with < and > unescaped, ready to look at."""
+        return unescape(self.client.get("/", params=params or None).text)
+
+    def problem(self):
+        """The current problem, whichever unit or level it is."""
+        return self.state()["practice"].problem
+
+    def messages(self, html: str) -> list[str]:
+        """The feedback and revealed steps, as the page shows them."""
+        return _MESSAGES.findall(html)
+
+    def inequality_answer(self) -> str:
+        """The correct answer to the current inequality, computed by code."""
+        steps = solve_inequality(self.problem())
+        result = steps[-1].result
+        return f"x {result.sign} {result.d}"
+
+    # -- the first page ---------------------------------------------------
+
+    def test_the_page_first_shows_linear_equations_with_a_link(self) -> None:
+        html = self.page()
+
+        self.assertIn("<h1>Solving linear equations</h1>", html)
+        self.assertIn('href="/?unit=linear-inequalities"', html)
+        self.assertIn("Solving linear inequalities", html)
+        self.assertNotIn("<h1>Solving linear inequalities</h1>", html)
+
+    # -- switching unit ---------------------------------------------------
+
+    def test_linear_inequalities_shows_its_lesson_label_and_problem(self) -> None:
+        html = self.page(unit="linear-inequalities")
+
+        self.assertIn("<h1>Solving linear inequalities</h1>", html)
+        self.assertIn("Answer (such as x > 4):", html)
+        self.assertIsInstance(self.problem(), Inequality)
+
+    # -- checking an inequality answer ------------------------------------
+
+    def test_a_correct_inequality_answer_says_so_and_is_saved_under_its_unit(self) -> None:
+        self.client.get("/", params={"unit": "linear-inequalities"})
+        reply = self.inequality_answer()
+
+        self.client.post("/answer", data={"reply": reply}, follow_redirects=False)
+
+        html = self.page()
+        self.assertEqual(["Correct!"], self.messages(html))
+        self.assertEqual(
+            {1: web.progress.Score(1, 1)},
+            web.progress.score("linear-inequalities"),
+        )
+        self.assertEqual({}, web.progress.score("linear-equations"))
+
+    def test_typing_a_number_gets_the_inequality_message_and_no_hint(self) -> None:
+        self.client.get("/", params={"unit": "linear-inequalities"})
+
+        self.client.post("/answer", data={"reply": "4"}, follow_redirects=False)
+
+        html = self.page()
+        self.assertEqual(
+            ["Type an inequality, such as x > 4 or x <= -3/2."],
+            self.messages(html),
+        )
+
+    # -- the unit survives next and level ---------------------------------
+
+    def test_after_next_the_unit_is_still_linear_inequalities(self) -> None:
+        self.client.get("/", params={"unit": "linear-inequalities"})
+
+        self.client.post("/next", follow_redirects=False)
+
+        self.assertIn("<h1>Solving linear inequalities</h1>", self.page())
+
+    def test_after_a_level_link_the_unit_is_still_linear_inequalities(self) -> None:
+        self.client.get("/", params={"unit": "linear-inequalities"})
+
+        html = self.page(level=2)
+
+        self.assertIn("<h1>Solving linear inequalities</h1>", html)
+
+    # -- unknown unit, and choosing the current unit ----------------------
+
+    def test_an_unknown_unit_changes_nothing(self) -> None:
+        first = self.page()
+        problem = self.problem()
+
+        html = self.page(unit="not-a-unit")
+
+        self.assertIn("<h1>Solving linear equations</h1>", html)
+        self.assertNotIn("<h1>Solving linear inequalities</h1>", html)
+        self.assertIs(problem, self.problem())
+        self.assertEqual(first, html)
+
+    def test_choosing_the_current_unit_keeps_the_problem(self) -> None:
+        self.client.get("/", params={"unit": "linear-inequalities"})
+        problem = self.problem()
+
+        html = self.page(unit="linear-inequalities")
+
+        self.assertIs(problem, self.problem())
+        self.assertIn(str(problem), html)
+
+
+if __name__ == "__main__":
+    unittest.main()
