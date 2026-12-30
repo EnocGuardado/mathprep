@@ -10,16 +10,16 @@ from fastapi.templating import Jinja2Templates
 from markdown import markdown as to_html
 
 from . import progress
-from .linear import LEVELS, new_problem
 from .practice import Practice
+from .units import UNITS
 
-UNIT = "linear-equations"
+UNIT = UNITS[0]
 _ROOT = Path(__file__).parent.parent
 app = FastAPI()
 templates = Jinja2Templates(directory=str(_ROOT / "templates"))
 
 LESSON = to_html(
-    (_ROOT / "lessons" / "algebra-1" / "linear-equations.md").read_text(encoding="utf-8"),
+    (_ROOT / "lessons" / "algebra-1" / f"{UNIT.slug}.md").read_text(encoding="utf-8"),
     extensions=["tables"],
 )
 
@@ -36,7 +36,7 @@ def _state(request: Request) -> tuple[str, dict]:
         token = secrets.token_hex(16)
         _users[token] = {
             "level": 1,
-            "practice": Practice(new_problem(1, random.Random())),
+            "practice": Practice(UNIT.new_problem(1, random.Random())),
             "history": [],
             "answered": False,
             "unaided": True,
@@ -47,7 +47,7 @@ def _state(request: Request) -> tuple[str, dict]:
 
 def _new_problem(state: dict, level: int) -> None:
     state["level"] = level
-    state["practice"] = Practice(new_problem(level, random.Random()))
+    state["practice"] = Practice(UNIT.new_problem(level, random.Random()))
     state["history"] = []
     state["answered"] = False
     state["unaided"] = True
@@ -59,7 +59,7 @@ def _finish(state: dict, solved_without_help: bool) -> None:
     if not solved_without_help:
         state["unaided"] = False
     if not state["counted"]:
-        progress.save(UNIT, state["level"], state["unaided"])
+        progress.save(UNIT.slug, state["level"], state["unaided"])
         state["counted"] = True
 
 
@@ -76,14 +76,14 @@ def _page(request: Request, token: str, state: dict):
         "index.html",
         {
             "title": "mathprep",
-            "levels": LEVELS,
+            "levels": UNIT.levels,
             "level": state["level"],
             "lesson": LESSON,
             "problem": str(practice.problem),
             "finished": practice.solution_shown,
             "answered": state["answered"],
             "messages": state["history"],
-            "scores": progress.score(UNIT),
+            "scores": progress.score(UNIT.slug),
         },
     )
     response.set_cookie("mathprep", token, httponly=True, samesite="lax")
@@ -99,7 +99,7 @@ def page(request: Request):
             level = int(wanted)
         except ValueError:
             level = state["level"]
-        if level in LEVELS and level != state["level"]:
+        if level in UNIT.levels and level != state["level"]:
             _new_problem(state, level)
     return _page(request, token, state)
 
