@@ -76,7 +76,7 @@ def _page(request: Request, token: str, state: dict):
         "index.html",
         {
             "title": "mathprep",
-            "levels": UNIT.levh,
+            "levels": UNIT.levels,
             "level": state["level"],
             "lesson": LESSON,
             "problem": str(practice.problem),
@@ -99,7 +99,7 @@ def page(request: Request):
             level = int(wanted)
         except ValueError:
             level = state["level"]
-        if level in UNIT.levh and level != state["level"]:
+        if level in UNIT.levels and level != state["level"]:
             _new_problem(state, level)
     return _page(request, token, state)
 
