@@ -87,25 +87,23 @@ class WebUnitsTest(unittest.TestCase):
         self.assertIn(response.status_code, (302, 200))
 
     def test_wrong_inequality_answer_shows_message(self) -> None:
-    """Typing '4' shows 'Type an inequality, such as x > 4 or x <= -3/2.' and no hint."""
-    self.client.get("/", params={"unit": "linear-inequalities"})
-    # Use follow_redirects=False to capture the redirect response, then fetch the page.
-    response = self.client.post("/answer", data={"reply": "4"}, follow_redirects=False)
-    # The redirect is 303 to "/", so follow it to get the page with messages.
-    html = self.client.get("/").text
-    messages = _MESSAGES.findall(html)
-    # The message should be about typing an inequality.
-    self.assertTrue(
-        any("Type an inequality" in m for m in messages),
-        f"Expected 'Type an inequality' message, got: {messages}",
-    )
+        """Typing '4' shows 'Type an inequality, such as x > 4 or x <= -3/2.' and no hint."""
+        self.client.get("/", params={"unit": "linear-inequalities"})
+        self.client.post("/answer", data={"reply": "4"}, follow_redirects=False)
+        html = self.client.get("/").text
+        messages = _MESSAGES.findall(html)
+        # The message should be about typing an inequality.
+        self.assertTrue(
+            any("Type an inequality" in m for m in messages),
+            f"Expected 'Type an inequality' message, got: {messages}",
+        )
 
     # -- after /next and after ?level=2, the unit stays ----------------
 
     def test_after_next_unit_stays_linear_inequalities(self) -> None:
         """After /next the unit is still linear inequalities."""
         self.client.get("/", params={"unit": "linear-inequalities"})
-        self.client.post("/next", follow_redirects=True)
+        self.client.post("/next", follow_redirects=False)
         html = self.client.get("/").text
         # The page should still show the inequalities heading.
         self.assertIn("<h1>Solving linear inequalities</h1>", html)
