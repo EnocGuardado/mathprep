@@ -13,7 +13,8 @@ from . import progress
 from .practice import Practice
 from .units import UNITS, Unit
 
-UNIT = UNITS[0]  # Only the default unit; each user keeps their own in the state._ROOT = Path(__file__).parent.parent
+UNIT = UNITS[0]  # Only the default unit; each user keeps their own in the state.
+_ROOT = Path(__file__).parent.parent
 app = FastAPI()
 templates = Jinja2Templates(directory=str(_ROOT / "templates"))
 
