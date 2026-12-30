@@ -60,7 +60,7 @@ def _finish(state: dict, solved_without_help: bool) -> None:
     if not solved_without_help:
         state["unaided"] = False
     if not state["counted"]:
-        progress.save(UNIT, state["level"], state["unaided"])
+        progress.save(UNIT.slug, state["level"], state["unaided"])
         state["counted"] = True
 
 
