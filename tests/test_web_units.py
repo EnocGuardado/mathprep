@@ -4,20 +4,21 @@ import os
 import re
 import tempfile
 import unittest
-from fractions import Fraction
+from html import unescape
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 from mathprep import web
-from mathprep.units import UNITS
+from mathprep.inequalities import Inequality, solve as solve_inequality
 from mathprep.web import app
 
 _MESSAGES = re.compile(r'<p class="message">(.*?)</p>')
-_SCORES = re.compile(r'Level (\d+): [^<]*</a> \((\d+) finished, (\d+) without help\)')
 
 
 class WebUnitsTest(unittest.TestCase):
+    """Same setUp and tearDown as tests/test_web.py."""
+
     def setUp(self) -> None:
         self._database = tempfile.TemporaryDirectory()
         os.environ["MATHPREP_DB"] = str(Path(self._database.name) / "progress.db")
@@ -31,156 +32,104 @@ class WebUnitsTest(unittest.TestCase):
         """The server-side session for this browser."""
         return web._users[self.client.cookies["mathprep"]]
 
+    def page(self, **params) -> str:
+        """The page text, with < and > unescaped, ready to look at."""
+        return unescape(self.client.get("/", params=params or None).text)
+
     def problem(self):
-        """The current problem, whichever unit/level it is."""
+        """The current problem, whichever unit or level it is."""
         return self.state()["practice"].problem
 
-    def messages(self) -> list[str]:
+    def messages(self, html: str) -> list[str]:
         """The feedback and revealed steps, as the page shows them."""
-        return _MESSAGES.findall(self.client.get("/").text)
+        return _MESSAGES.findall(html)
 
-    def scores(self, html: str | None = None) -> dict[int, tuple[int, int]]:
-        """The finished and unaided counts a page shows, per level."""
-        html = self.client.get("/").text if html is None else html
-        return {int(level): (int(finished), int(unaided)) for level, finished, unaided in _SCORES.findall(html)}
+    def inequality_answer(self) -> str:
+        """The correct answer to the current inequality, computed by code."""
+        steps = solve_inequality(self.problem())
+        result = steps[-1].result
+        return f"x {result.sign} {result.d}"
 
-    # -- unit menu / page first shows linear equations ------------------
+    # -- the first page ---------------------------------------------------
 
-    def test_page_first_shows_linear_equations(self) -> None:
-        """The default unit (first) is linear equations."""
-        html = self.client.get("/").text
+    def test_the_page_first_shows_linear_equations_with_a_link(self) -> None:
+        html = self.page()
+
         self.assertIn("<h1>Solving linear equations</h1>", html)
+        self.assertIn('href="/?unit=linear-inequalities"', html)
+        self.assertIn("Solving linear inequalities", html)
         self.assertNotIn("<h1>Solving linear inequalities</h1>", html)
 
-    def test_units_listed_above_levels(self) -> None:
-        """Units appear above the level links, current one bold."""
-        html = self.client.get("/").text
-        self.assertIn("linear equations", html)
-        self.assertIn("linear inequalities", html)
-        # The current unit is bold; the other is a link.
-        self.assertIn("linear equations", html)
-        # There should be a link to linear inequalities (not bold).
-        self.assertIn('href="/?unit=linear-inequalities"', html)
+    # -- switching unit ---------------------------------------------------
 
-    # -- ?unit=linear-inequalities ------------------------------------
+    def test_linear_inequalities_shows_its_lesson_label_and_problem(self) -> None:
+        html = self.page(unit="linear-inequalities")
 
-    def test_unit_linear_inequalities_shows_its_lesson(self) -> None:
-        """/?unit=linear-inequalities shows its lesson and answer label."""
-        self.client.get("/", params={"unit": "linear-inequalities"})
-        html = self.client.get("/").text
         self.assertIn("<h1>Solving linear inequalities</h1>", html)
         self.assertIn("Answer (such as x > 4):", html)
+        self.assertIsInstance(self.problem(), Inequality)
 
-    def test_unit_linear_inequalities_shows_inequality_problem(self) -> None:
-        """/?unit=linear-inequalities shows an Inequality problem."""
-        self.client.get("/", params={"unit": "linear-inequalities"})
-        html = self.client.get("/").text
-        # The problem should contain an inequality like "2x + 3 < 11" etc.
-        self.assertIn("<p>Problem:", html)
+    # -- checking an inequality answer ------------------------------------
 
-    def test_correct_inequality_answer_gives_correct(self) -> None:
-        """A correct answer such as 'x > 4' gives 'Correct!' and is saved only under linear-inequalities."""
+    def test_a_correct_inequality_answer_says_so_and_is_saved_under_its_unit(self) -> None:
         self.client.get("/", params={"unit": "linear-inequalities"})
-        html = self.client.get("/").text
-        response = self.client.post("/answer", data={"reply": "x > -4"}, follow_redirects=True)
-        # We should not get a 500 error; the page should handle it.
-        self.assertIn(response.status_code, (302, 200))
+        reply = self.inequality_answer()
 
-    def test_wrong_inequality_answer_shows_message(self) -> None:
-        """Typing '4' shows 'Type an inequality, such as x > 4 or x <= -3/2.' and no hint."""
+        self.client.post("/answer", data={"reply": reply}, follow_redirects=False)
+
+        html = self.page()
+        self.assertEqual(["Correct!"], self.messages(html))
+        self.assertEqual({1: (1, 1)}, web.progress.score("linear-inequalities"))
+        self.assertEqual({}, web.progress.score("linear-equations"))
+
+    def test_typing_a_number_gets_the_inequality_message_and_no_hint(self) -> None:
         self.client.get("/", params={"unit": "linear-inequalities"})
+
         self.client.post("/answer", data={"reply": "4"}, follow_redirects=False)
-        html = self.client.get("/").text
-        messages = _MESSAGES.findall(html)
-        # The message should be about typing an inequality.
-        self.assertTrue(
-            any("Type an inequality" in m for m in messages),
-            f"Expected 'Type an inequality' message, got: {messages}",
+
+        html = self.page()
+        self.assertEqual(
+            ["Type an inequality, such as x > 4 or x <= -3/2."],
+            self.messages(html),
         )
 
-    # -- after /next and after ?level=2, the unit stays ----------------
+    # -- the unit survives next and level ---------------------------------
 
-    def test_after_next_unit_stays_linear_inequalities(self) -> None:
-        """After /next the unit is still linear inequalities."""
+    def test_after_next_the_unit_is_still_linear_inequalities(self) -> None:
         self.client.get("/", params={"unit": "linear-inequalities"})
+
         self.client.post("/next", follow_redirects=False)
-        html = self.client.get("/").text
-        # The page should still show the inequalities heading.
-        self.assertIn("<h1>Solving linear inequalities</h1>", html)
 
-    def test_after_level_param_unit_stays_linear_inequalities(self) -> None:
-        """After ?level=2 the unit is still linear inequalities."""
-        self.client.get("/", params={"unit": "linear-inequalities", "level": 2})
-        html = self.client.get("/").text
-        self.assertIn("<h1>Solving linear inequalities</h1>", html)
+        self.assertIn("<h1>Solving linear inequalities</h1>", self.page())
 
-    # -- unknown unit changes nothing, current unit keeps problem ---------
-
-    def test_unknown_unit_changes_nothing(self) -> None:
-        """An unknown unit slug does nothing; the page stays as before."""
-        html_before = self.client.get("/").text
-        self.client.get("/", params={"unit": "nonexistent"})
-        html_after = self.client.get("/").text
-        # The page should be the same (linear equations default).
-        self.assertIn("<h1>Solving linear equations</h1>", html_after)
-        self.assertNotIn("<h1>Solving linear inequalities</h1>", html_after)
-
-    def test_choosing_current_unit_keeps_same_problem(self) -> None:
-        """Choosing the current unit again keeps the current problem."""
-        self.client.get("/", params={"unit": "linear-equations"})
-        # Get the problem text.
-        html_before = self.client.get("/").text
-        prob_match = re.search(r'<p>Problem:(.*?)</p>', html_before, re.DOTALL)
-        self.assertIsNotNone(prob_match)
-        problem_text_before = prob_match.group(1).strip()
-        # Choose the current unit again.
-        self.client.get("/", params={"unit": "linear-equations"})
-        html_after = self.client.get("/").text
-        prob_match2 = re.search(r'<p>Problem:(.*?)</p>', html_after, re.DOTALL)
-        self.assertIsNotNone(prob_match2)
-        problem_text_after = prob_match2.group(1).strip()
-        self.assertEqual(problem_text_before, problem_text_after)
-
-    # -- correct answer flow under linear-inequalities ------------------
-
-    def test_correct_inequality_answer_saved_only_under_its_unit(self) -> None:
-        """A correct inequality answer saves progress only under linear-inequalities."""
-        # We are already on linear-inequalities from the setUp default? No, default is equations.
-        # So we first switch.
+    def test_after_a_level_link_the_unit_is_still_linear_inequalities(self) -> None:
         self.client.get("/", params={"unit": "linear-inequalities"})
-        # We need a correct answer for the current problem. Since the problem is random,
-        # we just submit a plausible answer and check that the system does not crash
-        # and records progress under the correct unit.
-        # We'll submit "x > -4" which may or may not be correct; the test just
-        # verifies that if it is correct, it saves under linear-inequalities.
-        # To make it simple, we'll first check what the problem is, then answer correctly.
-        html = self.client.get("/").text
-        from mathprep.inequalities import solve as solve_ineq
-        practice = self.state()["practice"]
-        steps = solve_ineq(practice.problem)
-        correct_answer = str(steps[-1].result)
-        response = self.client.post("/answer", data={"reply": correct_answer}, follow_redirects=True)
-        self.assertEqual(response.status_code, 303)
-        # Now check scores: the problem should be recorded under linear-inequalities.
-        # We need a fresh client for the score check; but progress is DB-backed,
-        # so we can check via the score() helper that uses the DB.
-        # Since the DB is per-test, we check the score from the current test's DB.
-        # However, score() uses MATHPREP_DB env var which is set to our temp DB.
-        scores = self.scores(html)
-        # The score should have an entry for level 1 under linear-inequalities unit.
-        # But our scores() helper reads from progress.score(UNIT.slug) which is the current UNIT.
-        # Let's instead directly check the DB.
-        db_path = self._database.name + "/progress.db"
-        import sqlite3
-        conn = sqlite3.connect(db_path)
-        rows = conn.execute(
-            "SELECT level, finished, unaided FROM progress WHERE unit = 'linear-inequalities' GROUP BY level ORDER BY level"
-        ).fetchall()
-        conn.close()
-        # rows is list of (level, finished, unaided)
-        self.assertGreater(len(rows), 0, "No progress recorded under linear-inequalities")
-        # The first row should be level 1.
-        self.assertEqual(rows[0][0], 1)
+
+        html = self.page(level=2)
+
+        self.assertIn("<h1>Solving linear inequalities</h1>", html)
+
+    # -- unknown unit, and choosing the current unit ----------------------
+
+    def test_an_unknown_unit_changes_nothing(self) -> None:
+        first = self.page()
+        problem = self.problem()
+
+        html = self.page(unit="not-a-unit")
+
+        self.assertIn("<h1>Solving linear equations</h1>", html)
+        self.assertNotIn("<h1>Solving linear inequalities</h1>", html)
+        self.assertIs(problem, self.problem())
+        self.assertEqual(first, html)
+
+    def test_choosing_the_current_unit_keeps_the_problem(self) -> None:
+        self.client.get("/", params={"unit": "linear-inequalities"})
+        problem = self.problem()
+
+        html = self.page(unit="linear-inequalities")
+
+        self.assertIs(problem, self.problem())
+        self.assertIn(str(problem), html)
 
 
 if __name__ == "__main__":
