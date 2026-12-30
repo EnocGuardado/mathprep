@@ -77,14 +77,14 @@ def _page(request: Request, token: str, state: dict):
         "index.html",
         {
             "title": "mathprep",
-            "levels": LEVELS,
+            "levels": UNIT.levh,
             "level": state["level"],
             "lesson": LESSON,
             "problem": str(practice.problem),
             "finished": practice.solution_shown,
             "answered": state["answered"],
             "messages": state["history"],
-            "scores": progress.score(UNIT),
+            "scores": progress.score(UNIT.slug),
         },
     )
     response.set_cookie("mathprep", token, httponly=True, samesite="lax")
