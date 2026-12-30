@@ -100,7 +100,7 @@ def page(request: Request):
             level = int(wanted)
         except ValueError:
             level = state["level"]
-        if level in LEVELS and level != state["level"]:
+        if level in UNIT.levh and level != state["level"]:
             _new_problem(state, level)
     return _page(request, token, state)
 
