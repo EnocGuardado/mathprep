@@ -10,16 +10,17 @@ from fastapi.templating import Jinja2Templates
 from markdown import markdown as to_html
 
 from . import progress
-from .linear import LEVELS, new_problem
+from .linear import new_problem
 from .practice import Practice
+from .units import UNITS
 
-UNIT = "linear-equations"
+UNIT = UNITS[0]
 _ROOT = Path(__file__).parent.parent
 app = FastAPI()
 templates = Jinja2Templates(directory=str(_ROOT / "templates"))
 
 LESSON = to_html(
-    (_ROOT / "lessons" / "algebra-1" / "linear-equations.md").read_text(encoding="utf-8"),
+    (_ROOT / "lessons" / "algebra-1" / f"{UNIT.slug}.md").read_text(encoding="utf-8"),
     extensions=["tables"],
 )
 
