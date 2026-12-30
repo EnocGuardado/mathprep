@@ -57,6 +57,13 @@ class PracticeTest(unittest.TestCase):
         self.assertFalse(practice.is_correct("x >= -4"))
         self.assertFalse(practice.is_correct("x > 4"))
 
+    def test_inequality_is_correct_raises_valueerror(self):
+        practice = Practice(Inequality(-2, 3, 0, 11, "<"))
+        for text in ["4", "x = 4", ""]:
+            with self.subTest(text):
+                with self.assertRaises(ValueError):
+                    practice.is_correct(text)
+
     def test_help_reveals_one_step_at_a_time(self):
         practice = Practice(Equation(2, 3, 0, 11))
 
