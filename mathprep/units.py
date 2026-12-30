@@ -4,17 +4,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from .linear import LEVELS
+from .linear import LEVELS, new_problem as _new_problem_func
 
 if TYPE_CHECKING:
     from .linear import Equation
     import random
-
-
-def new_problem(level: int, rng: "random.Random") -> "Equation":
-    """Placeholder - actual implementation is in linear.py."""
-    from .linear import new_problem as np
-    return np(level, rng)
 
 
 @dataclass(frozen=True)
@@ -32,6 +26,6 @@ UNITS = [
         slug="linear-equations",
         name="Solving linear equations",
         levels=LEVELS,
-        new_problem=new_problem,
+        new_problem=_new_problem_func,
     ),
 ]
