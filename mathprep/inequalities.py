@@ -1,0 +1,117 @@
+"""Linear inequalities in one variable: problems, exact answers and solution steps.
+
+This module mirrors ``mathprep.linear`` but adds a relational sign.
+"""
+
+import random
+from dataclasses import dataclass
+from fractions import Fraction
+
+from .linear import Step, _remove, _side, _nonzero
+
+Number = int | Fraction
+
+
+@dataclass(frozen=True)
+class Inequality:
+    """Represent an inequality of the form ``a*x + b sign c*x + d``.
+
+    ``sign`` must be one of "<", ">", "<=", ">=".
+    """
+
+    a: Number
+    b: Number
+    c: Number
+    d: Number
+    sign: str
+
+    def __str__(self) -> str:
+        return f"{_side(self.a, self.b)} {self.sign} {_side(self.c, self.d)}"
+
+
+def _reverse(sign: str) -> str:
+    """Return the opposite inequality sign when multiplying/dividing by a negative.
+
+    "<" ↔ ">", "<=" ↔ ">=".
+    """
+    mapping = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
+    return mapping[sign]
+
+
+def solve(inequality: Inequality) -> list[Step]:
+    """Solve for ``x`` in an inequality.
+
+    The steps mirror those in :func:`mathprep.linear.solve`:
+
+    1. Move all ``x`` terms to the left.
+    2. Move all constant terms to the right.
+    3. Divide by the coefficient of ``x``.
+
+    Dividing by a negative number reverses the inequality sign, and the
+    instruction explicitly mentions this.
+    """
+    a, b, c, d, sign = (
+        inequality.a,
+        inequality.b,
+        inequality.c,
+        inequality.d,
+        inequality.sign,
+    )
+    if a == c:
+        raise ValueError("needs exactly one solution")
+    steps: list[Step] = []
+    # 1. Move x terms to the left.
+    if c:
+        a -= c
+        steps.append(
+            Step(
+                _remove(_side(abs(c), 0), c),
+                Inequality(a, b, 0, d, sign),
+            )
+        )
+    # 2. Move constant terms to the right.
+    if b:
+        d -= b
+        steps.append(
+            Step(
+                _remove(str(abs(b)), b),
+                Inequality(a, 0, 0, d, sign),
+            )
+        )
+    # 3. Divide by the coefficient of x.
+    if a != 1:
+        new_sign = sign
+        instr = f"Divide both sides by {a}."
+        if a < 0:
+            new_sign = _reverse(sign)
+            instr = f"Divide both sides by {a}, reversing the inequality sign."
+        steps.append(
+            Step(
+                instr,
+                Inequality(1, 0, 0, Fraction(d) / a, new_sign),
+            )
+        )
+    return steps
+
+
+LEVELS = {1: "One step", 2: "Two steps", 3: "x on both sides"}
+
+
+def new_problem(level: int, rng: random.Random) -> Inequality:
+    """Create a random inequality problem.
+
+    The answer ``x`` is chosen first, then the inequality is built around it.
+    The relational sign is chosen at random.
+    """
+    x = rng.randint(-10, 10)
+    b = _nonzero(rng, 12)
+    sign = rng.choice(["<", ">", "<=", ">="])
+    a = 1 if level == 1 else rng.choice([-1, 1]) * rng.randint(2, 9)
+    c = 0
+    if level == 3:
+        c = rng.choice([n for n in range(-9, 10) if n not in (0, -a)])
+    # Build the inequality similarly to ``linear.new_problem``.
+    # The right‑hand constant is chosen so that the original equation
+    # ``a*x + b = c*x + d`` would hold for the selected ``x``.
+    d = a * x + b
+    return Inequality(a + c, b, c, d, sign)
