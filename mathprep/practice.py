@@ -61,10 +61,7 @@ class Practice:
 
     def is_correct(self, text: str) -> bool:
         if isinstance(self.problem, Inequality):
-            try:
-                sign, number = parse_inequality(text)
-            except ValueError:
-                return False
+            sign, number = parse_inequality(text)
             expected = self._steps[-1].result
             return sign == expected.sign and number == expected.d
         return parse_answer(text) == self._steps[-1].result.d
