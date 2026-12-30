@@ -116,13 +116,9 @@ class WebUnitsTest(unittest.TestCase):
     def test_wrong_inequality_answer_shows_message(self) -> None:
     """Typing '4' shows 'Type an inequality, such as x > 4 or x <= -3/2.' and no hint."""
     self.client.get("/", params={"unit": "linear-inequalities"})
-    # Debug: print what the problem is
-    html0 = self.client.get("/").text
-    print("=== HTML0 ===", html0[:500])
     self.client.post("/answer", data={"reply": "4"}, follow_redirects=False)
     html = self.client.get("/").text
     messages = _MESSAGES.findall(html)
-    print("=== Messages ===", messages)
     # The message should be about typing an inequality.
     self.assertTrue(
         any("Type an inequality" in m for m in messages),
