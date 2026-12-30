@@ -63,17 +63,19 @@ def solve(inequality: Inequality) -> list[Step]:
         raise ValueError("needs exactly one solution")
     steps: list[Step] = []
     original_a = a
-    # 1. Move x terms to the left (or to the right if a is negative and c == 0).
+    # 1. Move x terms to the left (or to the right if a is negative and c == 0 and sign is strict).
     if c:
         a -= c
+        # After moving x terms from right to left, there is no longer a c term.
+        c = 0
         steps.append(
             Step(
-                _remove(_side(abs(c), 0), c),
+                _remove(_side(abs(c if c else 0), 0), c),
                 Inequality(a, b, 0, d, sign),
             )
         )
-    elif a < 0:
-        # Add -a*x to both sides to move the term to the right.
+    elif a < 0 and sign in ("<", ">"):
+        # Add -a*x to both sides to move the term to the right (only for strict inequalities).
         steps.append(
             Step(
                 _remove(_side(abs(a), 0), a),
