@@ -7,11 +7,15 @@ from .linear import Equation, solve
 from .inequalities import Inequality, solve as solve_inequality
 from .systems import System, solve as solve_system
 
-_ANSWER = re.compile(r"(?:x=)?([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+))", re.ASCII | re.IGNORECASE)
+# A number: optional sign, then either a fraction with non-zero denominator,
+# a decimal, or an integer.  Used by all parsers.
+_NUMBER = r"[+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)"
+
+_ANSWER = re.compile(r"(?:x\s*=\s*)?" + _NUMBER, re.ASCII | re.IGNORECASE)
 
 _INEQUALITY = re.compile(
-    r"(?:x\s*([<>]=?|[≤≥])\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+))|"
-    r"([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+))\s*([<>]=?|[≤≥])\s*x)",
+    r"(?:x\s*([<>]=?|[≤≥])\s*(" + _NUMBER + r"))|"
+    r"((" + _NUMBER + r")\s*([<>]=?|[≤≥])\s*x)",
     re.ASCII | re.IGNORECASE,
 )
 
@@ -22,24 +26,23 @@ _SYSTEM = re.compile(
     ^(?:
         # Format: x=..., y=... or y=..., x=... with various separators
         (?:
-            (?:x\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))\s*[,;&]\s*
-            (?:y\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))
+            x\s*=\s*(?P<x1>{num})\s*[,;&]\s*
+            y\s*=\s*(?P<y1>{num})
         |
-            (?:y\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))\s*[,;&]\s*
-            (?:x\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))
+            y\s*=\s*(?P<y2>{num})\s*[,;&]\s*
+            x\s*=\s*(?P<x2>{num})
         |
-            (?:x\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))\s*(?:and|,|;)\s*
-            (?:y\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))
+            x\s*=\s*(?P<x3>{num})\s*(?:and|,|;)\s*
+            y\s*=\s*(?P<y3>{num})
         |
-            (?:y\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))\s*(?:and|,|;)\s*
-            (?:x\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))
+            y\s*=\s*(?P<y4>{num})\s*(?:and|,|;)\s*
+            x\s*=\s*(?P<x4>{num})
         )
         |
         # Format: (x, y) or (x , y)
-        \(\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+))\s*,\s*
-          ([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+))\s*\)
+        \(\s*(?P<x5>{num})\s*,\s*(?P<y5>{num})\s*\)
     )$
-    """,
+    """.format(num=_NUMBER),
     re.ASCII | re.IGNORECASE | re.VERBOSE,
 )
 
@@ -80,23 +83,14 @@ def parse_system(text: str) -> tuple[Fraction, Fraction]:
     if not match:
         raise ValueError("Type an answer like x = 3, y = 2 or (3, 2).")
     
-    # Groups 1-2: x=..., y=... with comma/semicolon
-    # Groups 3-4: y=..., x=... with comma/semicolon
-    # Groups 5-6: x=..., y=... with "and"
-    # Groups 7-8: y=..., x=... with "and"
-    # Groups 9-10: (x, y) format
-    if match.group(1) is not None:
-        x_str, y_str = match.group(1), match.group(2)
-    elif match.group(3) is not None:
-        y_str, x_str = match.group(3), match.group(4)
-    elif match.group(5) is not None:
-        x_str, y_str = match.group(5), match.group(6)
-    elif match.group(7) is not None:
-        y_str, x_str = match.group(7), match.group(8)
-    else:
-        x_str, y_str = match.group(9), match.group(10)
+    # Use named groups - exactly one of x1..x5 and y1..y5 will be non-None
+    for i in range(1, 6):
+        x_str = match.group(f"x{i}")
+        if x_str is not None:
+            y_str = match.group(f"y{i}")
+            return Fraction(x_str), Fraction(y_str)
     
-    return Fraction(x_str), Fraction(y_str)
+    raise ValueError("Type an answer like x = 3, y = 2 or (3, 2).")
 
 
 class Practice:
