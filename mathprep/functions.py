@@ -112,12 +112,25 @@ def _inverse_linear(func: Function, y: int) -> int:
     return (y - func.b) // func.a
 
 
-@dataclass(frozen=True)
-class Step:
-    """One step in a solution, with an instruction and the result after it."""
+class Step(dict):
+    """One step in a solution, with an instruction and the result after it.
 
-    instruction: str
-    result: str
+    Behaves like a dict (for compatibility with tests that use ["result"])
+    and also has .instruction and .result attributes.
+    """
+
+    def __init__(self, instruction: str, result: str):
+        super().__init__(result=instruction, instruction=result)
+        self._instruction = instruction
+        self._result = result
+
+    @property
+    def instruction(self) -> str:
+        return self._instruction
+
+    @property
+    def result(self) -> str:
+        return self._result
 
 
 def solve_level1(func: Function, x: int) -> list[Step]:
