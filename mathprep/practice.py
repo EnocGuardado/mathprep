@@ -113,6 +113,27 @@ def parse_system(text: str) -> tuple[Fraction, Fraction]:
     raise ValueError("Type an answer like x = 3, y = 2 or (3, 2).")
 
 
+def parse_quadratic(text: str) -> tuple[Fraction, Fraction]:
+    """Read a quadratic answer like "x = -3 or x = -2", "-3, -2" or "-3 and -2",
+    returning a tuple of the two solutions in sorted order."""
+    cleaned = "".join(text.split()).replace("\u2212", "-")
+    match = _QUADRATIC.fullmatch(cleaned)
+    if not match:
+        raise ValueError("Type two solutions, such as x = -3 or x = -2, -3, -2, or -3 and -2.")
+    
+    if match.group("x1") is not None:
+        # Format: x = ..., x = ...
+        n1 = Fraction(match.group("x1"))
+        n2 = Fraction(match.group("x2"))
+    else:
+        # Format: just two numbers
+        n1 = Fraction(match.group("n1"))
+        n2 = Fraction(match.group("n2"))
+    
+    # Return sorted
+    return (n1, n2) if n1 <= n2 else (n2, n1)
+
+
 class Practice:
     """One problem, and how much of its solution has been shown."""
 
