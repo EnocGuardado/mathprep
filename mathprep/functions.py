@@ -266,9 +266,9 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     step3_result = str(answer)
 
     return [
-        Step["Evaluate the inner function g(x).", g_expr],
-        Step["Substitute the result into f(x).", substituted_f],
-        Step[step3_instruction, step3_result],
+        Step(instruction="Evaluate the inner function g(x).", result=g_expr),
+        Step(instruction="Substitute the result into f(x).", result=substituted_f),
+        Step(instruction=step3_instruction, result=step3_result),
     ]
 
 
