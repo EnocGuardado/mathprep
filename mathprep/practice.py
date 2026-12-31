@@ -49,6 +49,23 @@ _SYSTEM = re.compile(
     re.ASCII | re.IGNORECASE | re.VERBOSE,
 )
 
+# Quadratic: two solutions in any order, e.g. "x = -3 or x = -2", "-3, -2", "-3 and -2"
+_QUADRATIC = re.compile(
+    r"""
+    ^(?:
+        # Format: x = ..., x = ... or x = ..., x = ...
+        (?:
+            x\s*=\s*(?P<x1>{num})\s*(?:or|,|;|and)\s*
+            x\s*=\s*(?P<x2>{num})
+        )
+        |
+        # Format: just two numbers separated by comma, semicolon, "and", or "or"
+        (?P<n1>{num})\s*(?:,|;|and|or)\s*(?P<n2>{num})
+    )$
+    """.format(num=_NUMBER),
+    re.ASCII | re.IGNORECASE | re.VERBOSE,
+)
+
 
 def parse_answer(text: str) -> Fraction:
     """Read a whole number, decimal or fraction, with or without "x ="."""
