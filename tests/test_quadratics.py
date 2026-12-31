@@ -174,7 +174,7 @@ class SolveTest(unittest.TestCase):
         self.assertEqual("x = -3 or x = -1/2", steps[2].result)
 
     def test_level_3_fraction_roots(self):
-        # 3x^2 - 2x - 8 = 0 -> (3x + 4)(x - 2) = 0
+        # 3x^2 - 2x - 8 = 0 -> roots -4/3, 2
         quad = Quadratic(3, -2, -8)
         steps = solve(quad)
 
