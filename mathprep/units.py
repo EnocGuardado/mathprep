@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from mathprep.inequalities import LEVELS as INEQ_LEVELS, new_problem as new_inequality_problem
 from mathprep.linear import LEVELS as EQ_LEVELS, new_problem as new_equation_problem
+from mathprep.systems import LEVELS as SYS_LEVELS, new_problem as new_system_problem
 
 if TYPE_CHECKING:
     from .linear import Equation
@@ -36,5 +37,12 @@ UNITS = [
         levels=INEQ_LEVELS,
         new_problem=new_inequality_problem,
         answer_label="Answer (such as x > 4):",
+    ),
+    Unit(
+        slug="systems-of-equations",
+        name="Solving systems of equations",
+        levels=SYS_LEVELS,
+        new_problem=new_system_problem,
+        answer_label="Answer (such as x = 3, y = 2):",
     ),
 ]
