@@ -53,7 +53,7 @@ If the AI tutor is unavailable, lessons, practice and grading still work.
 
 ## Design
 
-- One Python web app (FastAPI) with server-rendered pages and KaTeX for math.
+- One Python web app (FastAPI) with server-rendered pages. Math is rendered as plain text; KaTeX is not used.
 - SQLite for progress. One user, no accounts, home network only.
 - Lessons are Markdown files in this repository, one folder per unit.
 - Deployed to the homelab by Argo CD from the `argocd` repository.
