@@ -10,8 +10,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from mathprep import web
-from mathprep.inequalities import Inequality, solve as solve_inequality
 from mathprep.systems import System, solve as solve_system
+from mathprep.inequalities import Inequality, solve as solve_inequality
 from mathprep.web import app
 
 _MESSAGES = re.compile(r'<p class="message">(.*?)</p>')
