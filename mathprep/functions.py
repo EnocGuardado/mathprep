@@ -299,9 +299,9 @@ def solve_level3(func: Function, y: int) -> list[Step]:
     step3_result = f"f^({-1})({y}) = {answer}"
 
     return [
-        Step[step1_instruction, equation_str],
-        Step["Solve for x.", solve_str],
-        Step[step3_instruction, step3_result],
+        Step(instruction=step1_instruction, result=equation_str),
+        Step(instruction="Solve for x.", result=solve_str),
+        Step(instruction=step3_instruction, result=step3_result),
     ]
 
 
