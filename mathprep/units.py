@@ -46,4 +46,11 @@ UNITS = [
         new_problem=new_system_problem,
         answer_label="Answer (such as x = 3, y = 2):",
     ),
+    Unit(
+        slug="quadratics-by-factoring",
+        name="Solving quadratics by factoring",
+        levels=QUAD_LEVELS,
+        new_problem=new_quadratic_problem,
+        answer_label="Answer (such as x = -3 or x = -2):",
+    ),
 ]
