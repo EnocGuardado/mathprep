@@ -168,8 +168,8 @@ def solve(quadratic: Quadratic) -> list[Step]:
     # Verify it can be factored
     try:
         factors = quadratic.factor_pairs()
-    except ValueError:
-        raise ValueError("equation cannot be factored with whole numbers")
+    except ValueError as err:
+        raise ValueError("equation cannot be factored with whole numbers") from err
 
     steps: list[Step] = []
 
