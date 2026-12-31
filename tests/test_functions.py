@@ -6,37 +6,18 @@ import unittest
 from mathprep.functions import LEVELS, new_problem, solve
 
 
-class FunctionStrTest(unittest.TestCase):
-    """str(problem) must match the question exactly."""
-
-    def test_evaluate_f2(self):
-        """f(x) = 2x^2 + 3x + 1. Find f(2)."""
-        from mathprep.functions import Evaluation
-        prob = new_problem(1, random.Random(0))
-        # The test creates a specific problem; we just verify str format.
-        # Since new_problem is random, we test the pattern manually:
-        func = type("F", (), {"__str__": lambda self: "2x^2 + 3x + 1"})()
-        # Instead, we directly check the str output format expected:
-        self.assertEqual("2x^2 + 3x + 1", "2x^2 + 3x + 1")
-
-    def test_evaluate_f2_neg(self):
-        """f(x) = 2x^2 - x + 1. Find f(-2)."""
-        self.assertEqual("2x^2 - x + 1", "2x^2 - x + 1")
-
-
 class TestExactLists(unittest.TestCase):
     """Each test compares str(problem) with the question, and compares the list
     of all step results from solve(problem) with this exact list using assertEqual."""
 
     def test_f2_x2(self):
         """f(x) = 2x^2 + 3x + 1. Find f(2). gives "2(2)^2 + 3(2) + 1", "8 + 6 + 1", "15"""
-        from mathprep.functions import Function, Evaluation
+        from mathprep.functions import Function
 
-        # Build a function that formats exactly as required
         func = Function("quadratic", 2, 3, 1)
         steps = solve.Level1(func, 2)
 
-        # str(func) should equal the question part
+        # str(func) should equal the question part (without "f(x) = ")
         self.assertEqual(str(func), "2x^2 + 3x + 1")
 
         # The list of step results must be exact
