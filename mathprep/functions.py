@@ -192,9 +192,9 @@ def solve_level1(func: Function, x: int) -> list[Step]:
     step3_result = str(answer)
 
     return [
-        Step["Substitute x = {x} into the function.".format(x=x), substituted],
-        Step["Evaluate the powers and multiply.", step2_result],
-        Step[step3_instruction, step3_result],
+        Step(instruction="Substitute x = {x} into the function.".format(x=x), result=substituted),
+        Step(instruction="Evaluate the powers and multiply.", result=step2_result),
+        Step(instruction=step3_instruction, result=step3_result),
     ]
 
 
