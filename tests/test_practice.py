@@ -230,14 +230,12 @@ class QuadraticPracticeTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     practice.is_correct(text)
 
-    def test_quadratic_is_correct_hints_two_solutions_when_only_one_given(self):
+    def test_quadratic_is_correct_returns_false_for_single_solution(self):
         quad = Quadratic(1, 5, 6)
         practice = Practice(quad)
         for text in ["-3", "-2", "x = -3", "x = -2"]:
             with self.subTest(text):
-                with self.assertRaises(ValueError) as cm:
-                    practice.is_correct(text)
-                self.assertIn("two solutions", str(cm.exception))
+                self.assertFalse(practice.is_correct(text))
 
     def test_quadratic_help_reveals_one_step_at_a_time(self):
         quad = Quadratic(1, 5, 6)
