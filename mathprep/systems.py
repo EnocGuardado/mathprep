@@ -154,11 +154,9 @@ def new_problem(level: int, rng: random.Random) -> System:
         det = a1 * b2 - a2 * b1
         if det == 0:
             continue
-        # For level 3, ensure after elimination the x coefficient is not 0 or 1
-        if level == 3:
-            # The x coefficient left without y. If it is 1, there is nothing to divide by.
-            left = a1 - a2 if level == 2 else a1 * (-b2 // b1) + a2
-            if left == 1:
-                continue
+        # The x coefficient left without y. If it is 1, there is nothing to divide by.
+        left = a1 - a2 if level == 2 else a1 * (-b2 // b1) + a2
+        if left == 1:
+            continue
         # All checks passed
         return System(first, second)
