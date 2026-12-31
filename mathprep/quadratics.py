@@ -110,16 +110,15 @@ class Quadratic:
             # Return x first, then (ax + b) - matches root order (0, -b/a)
             return [(1, 0), (a, b)]
 
-        # Get all factor pairs of a (including negative)
+        # Get all factor pairs of a (positive factors matching sign of a)
+        # We only use factor pairs where p*r = a exactly, not -a
         a_factors = []
         for p in range(1, abs(a) + 1):
             if a % p == 0:
                 r = a // p
                 a_factors.append((p, r))
-                a_factors.append((-p, -r))
                 if p != r:
                     a_factors.append((r, p))
-                    a_factors.append((-r, -p))
 
         # Get all factor pairs of c (including both signs)
         c_factors = []
