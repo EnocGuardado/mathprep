@@ -53,13 +53,9 @@ _SYSTEM = re.compile(
 _QUADRATIC = re.compile(
     r"""
     ^(?:
-        # Format: x = ..., x = ... or x = ..., x = ...
-        (?:
-            x\s*=\s*(?P<x1>{num})\s*(?:or|,|;|and)\s*
-            x\s*=\s*(?P<x2>{num})
-        )
-        |
-        # Format: just two numbers separated by comma, semicolon, "and", or "or"
+        x\s*=\s*(?P<x1>{num})\s*(?:or|,|;|and)\s*
+        x\s*=\s*(?P<x2>{num})
+    |
         (?P<n1>{num})\s*(?:,|;|and|or)\s*(?P<n2>{num})
     )$
     """.format(num=_NUMBER),
