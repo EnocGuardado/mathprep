@@ -3,7 +3,8 @@
 import re
 from fractions import Fraction
 
-from .inequalities import Inequality, solve as solve_inequality
+from .inequalities import Inequality
+from .inequalities import solve as solve_inequality
 from .linear import Equation, solve
 from .quadratics import Quadratic
 from .quadratics import solve as solve_quadratic
