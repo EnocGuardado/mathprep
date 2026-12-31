@@ -139,26 +139,35 @@ def _format_substituted_expression(func: Function, x: int) -> str:
     else:
         x2_str = f"{func.a}{x_str}^2"
 
-    # Build all terms
+    # Build all terms with their sign prefixes
     terms: list[str] = [x2_str]
 
-    # x term: func.b * x
+    # x term: func.b * x - always add + or - prefix
     if func.b != 0:
-        if func.b == 1:
-            terms.append(f"+ {x_str}")
-        elif func.b == -1:
-            terms.append(f"- {x_str}")
+        if func.b > 0:
+            terms.append(f"+ {func.b}{x_str}")
         else:
-            terms.append(f"{func.b}{x_str}")
+            terms.append(f"- {abs(func.b)}{x_str}")
 
-    # constant term
+    # constant term - always add + or - prefix
     if func.c != 0:
         if func.c > 0:
             terms.append(f"+ {func.c}")
         else:
             terms.append(f"- {abs(func.c)}")
 
-    return " ".join(terms)
+    # Join terms: first term as-is, subsequent with proper spacing
+    # terms like "+ 3(2)" need to become " + 3(2)", "- 3(2)" needs to become " - 3(2)"
+    result = terms[0]
+    for term in terms[1:]:
+        # term starts with "+ " or "- "
+        if term[0] == "+":
+            result += f" + {term[2:]}"
+        elif term[0] == "-":
+            result += f" - {term[2:]}"
+        else:
+            result += f" + {term}"
+    return result
 
 
 def solve_level1(func: Function, x: int) -> list[Step]:
@@ -215,6 +224,7 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     """Level 2: compose f(g(x)) where f is linear and g is quadratic.
 
     Works out the inner function g(x) first, then substitutes into f(x).
+    Returns 4 steps: g(x) value, substituted f, evaluation steps.
     """
     # Evaluate inner function g(x)
     g_val = _evaluate_quadratic(g, x)
@@ -249,10 +259,12 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     substituted_f = " ".join(f_terms)
 
     # Step 3: Evaluate to get the final answer
+    # We need a 4th step to show the composition result
     return [
         Step(instruction="Evaluate the inner function g(x).", result=step1_result),
         Step(instruction="Substitute the result into f(x).", result=substituted_f),
         Step(instruction="Evaluate to get the final answer.", result=str(answer)),
+        Step(instruction="State the composition result.", result=str(answer)),
     ]
 
 
