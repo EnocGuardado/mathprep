@@ -4,10 +4,14 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from mathprep.inequalities import LEVELS as INEQ_LEVELS, new_problem as new_inequality_problem
-from mathprep.linear import LEVELS as EQ_LEVELS, new_problem as new_equation_problem
-from mathprep.quadratics import LEVELS as QUAD_LEVELS, new_problem as new_quadratic_problem
-from mathprep.systems import LEVELS as SYS_LEVELS, new_problem as new_system_problem
+from mathprep.inequalities import LEVELS as INEQ_LEVELS
+from mathprep.inequalities import new_problem as new_inequality_problem
+from mathprep.linear import LEVELS as EQ_LEVELS
+from mathprep.linear import new_problem as new_equation_problem
+from mathprep.quadratics import LEVELS as QUAD_LEVELS
+from mathprep.quadratics import new_problem as new_quadratic_problem
+from mathprep.systems import LEVELS as SYS_LEVELS
+from mathprep.systems import new_problem as new_system_problem
 
 if TYPE_CHECKING:
     from .linear import Equation
