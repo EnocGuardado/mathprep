@@ -137,12 +137,14 @@ def parse_quadratic(text: str) -> tuple[Fraction, Fraction]:
 class Practice:
     """One problem, and how much of its solution has been shown."""
 
-    def __init__(self, problem: Equation | Inequality | System) -> None:
+    def __init__(self, problem: Equation | Inequality | System | Quadratic) -> None:
         self.problem = problem
         if isinstance(problem, Inequality):
             self._steps = solve_inequality(problem)
         elif isinstance(problem, System):
             self._steps = solve_system(problem)
+        elif isinstance(problem, Quadratic):
+            self._steps = solve_quadratic(problem)
         else:
             self._steps = solve(problem)
         self._shown = 0
