@@ -3,7 +3,8 @@ from fractions import Fraction
 
 from mathprep.linear import Equation
 from mathprep.inequalities import Inequality
-from mathprep.practice import Practice, parse_answer, parse_inequality
+from mathprep.systems import System, Line
+from mathprep.practice import Practice, parse_answer, parse_inequality, parse_system
 
 
 class ParseAnswerTest(unittest.TestCase):
