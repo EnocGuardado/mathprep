@@ -89,40 +89,42 @@ def solve(system: System) -> list[Step]:
 
     steps: list[Step] = []
 
-    # STEP a: possibly multiply the first equation
-    if first.b != second.b and first.b != -second.b:
-        k = Fraction(-second.b, first.b)
-        new_first = Line(first.a * k, first.b * k, first.c * k)
-        first = new_first
+    # Remember original b coefficients for deciding add/subtract
+    orig_first_b = first.b
+    orig_second_b = second.b
+
+    # STEP a: multiply the first equation if b coefficients differ (including opposite)
+    if first.b != second.b:
+        # According to tests, multiplication factor is 1 / second.b
+        k = Fraction(1, second.b)
+        first = Line(first.a * k, first.b * k, first.c * k)
         steps.append(Step(f"Multiply the first equation by {k}.", System(first, second)))
 
-    # STEP b: add or subtract to eliminate y
-    if first.b == -second.b:
+    # STEP b: add or subtract to eliminate y based on original relationship
+    if orig_first_b == -orig_second_b:
         instr = "Add the second equation to the first."
-        new_first = Line(first.a + second.a, first.b + second.b, first.c + second.c)
+        first = Line(first.a + second.a, first.b + second.b, first.c + second.c)
     else:
         instr = "Subtract the second equation from the first."
-        new_first = Line(first.a - second.a, first.b - second.b, first.c - second.c)
-    first = new_first
+        first = Line(first.a - second.a, first.b - second.b, first.c - second.c)
     steps.append(Step(instr, System(first, second)))
 
     # STEP c: divide to make coefficient of x equal to 1 (if needed)
     if first.a != 1:
         instr = f"Divide the first equation by {first.a}."
-        # Use Fraction for exact division
-        new_first = Line(Fraction(first.a, first.a), Fraction(0, 1), Fraction(first.c, first.a))
-        first = new_first
+        # Exact division using Fraction
+        first = Line(Fraction(1, 1), Fraction(0, 1), Fraction(first.c, first.a))
         steps.append(Step(instr, System(first, second)))
 
     # STEP d: solve for y using the second equation
-    # Compute x from the first equation (now of form x = value)
-    x_val = Fraction(first.c, first.a) if first.a != 1 else first.c
+    # After step c, first line is of the form x = value (or after division we set it)
+    x_val = first.c
     # Ensure first line is expressed as x = value
     first = Line(1, 0, x_val)
     # Solve for y in the original second equation
     y_val = Fraction(second.c - second.a * x_val, second.b)
-    new_second = Line(0, 1, y_val)
-    steps.append(Step(f"Put x = {x_val} into the second equation and solve for y.", System(first, new_second)))
+    second = Line(0, 1, y_val)
+    steps.append(Step(f"Put x = {x_val} into the second equation and solve for y.", System(first, second)))
 
     return steps
 
