@@ -44,7 +44,7 @@ docker run --rm -p 8080:8080 mathprep
 | Job | Done by |
 |---|---|
 | Create problems and their answers | Code |
-| Check your answer, including equivalent forms such as `2(x+1)` and `2x+2` | Code (exact rational arithmetic with `fractions.Fraction`) |
+| Check your answer (exact rational arithmetic with `fractions.Fraction`; accepts numbers, fractions, decimals, inequalities, or coordinate pairs depending on the problem type) | Code |
 | Produce the solution steps | Code |
 | Explain a step another way, answer questions | **Planned:** AI tutor through FreeLLMAPI |
 | Draft lesson text | AI, reviewed by a person before merging |
