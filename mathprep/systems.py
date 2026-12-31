@@ -89,14 +89,9 @@ def solve(system: System) -> list[Step]:
 
     steps: list[Step] = []
 
-    # Remember original b coefficients for deciding add/subtract
-    orig_first_b = first.b
-    orig_second_b = second.b
-
-    # STEP a: multiply the first equation if b coefficients differ (including opposite)
-    if first.b != second.b:
-        # According to tests, multiplication factor is 1 / second.b
-        k = Fraction(1, second.b)
+    # STEP a: if needed, multiply the first equation so that the y terms cancel
+    if first.b not in (second.b, -second.b):
+        k = Fraction(-second.b, first.b)
         first = Line(first.a * k, first.b * k, first.c * k)
         steps.append(Step(f"Multiply the first equation by {k}.", System(first, second)))
 
