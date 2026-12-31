@@ -3,10 +3,10 @@
 import re
 from fractions import Fraction
 
-from .linear import Equation, solve as solve_linear
 from .inequalities import Inequality, solve as solve_inequality
-from .systems import System, solve as solve_system
+from .linear import Equation, solve
 from .quadratics import Quadratic, solve as solve_quadratic
+from .systems import System, solve as solve_system
 
 # A number: optional sign, then either a fraction with non-zero denominator,
 # a decimal, or an integer.  Used by all parsers.
