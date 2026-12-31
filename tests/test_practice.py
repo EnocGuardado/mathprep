@@ -81,7 +81,10 @@ class PracticeTest(unittest.TestCase):
 
         self.assertEqual("Hint: Subtract 3 from both sides.", practice.next_help())
         self.assertFalse(practice.solution_shown)
-        self.assertEqual("That gives -2x < 8. Next: Divide both sides by -2, reversing the inequality sign.", practice.next_help())
+        self.assertEqual(
+            "That gives -2x < 8. Next: Divide both sides by -2, reversing the inequality sign.",
+            practice.next_help(),
+        )
         self.assertFalse(practice.solution_shown)
         self.assertEqual("That gives x > -4.", practice.next_help())
         self.assertTrue(practice.solution_shown)
