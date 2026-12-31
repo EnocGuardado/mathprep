@@ -4,7 +4,8 @@ from fractions import Fraction
 from mathprep.linear import Equation
 from mathprep.inequalities import Inequality
 from mathprep.systems import System, Line
-from mathprep.practice import Practice, parse_answer, parse_inequality, parse_system
+from mathprep.quadratics import Quadratic
+from mathprep.practice import Practice, parse_answer, parse_inequality, parse_system, parse_quadratic
 
 
 class ParseAnswerTest(unittest.TestCase):
