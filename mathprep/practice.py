@@ -73,6 +73,32 @@ def parse_inequality(text: str) -> tuple[str, Fraction]:
     return sign, Fraction(number_str)
 
 
+def parse_system(text: str) -> tuple[Fraction, Fraction]:
+    """Read a system answer like "x = 3, y = 2" or "(3, 2)", returning (x, y)."""
+    cleaned = "".join(text.split()).replace("\u2212", "-")
+    match = _SYSTEM.fullmatch(cleaned)
+    if not match:
+        raise ValueError("Type an answer like x = 3, y = 2 or (3, 2).")
+    
+    # Groups 1-2: x=..., y=... with comma/semicolon
+    # Groups 3-4: y=..., x=... with comma/semicolon
+    # Groups 5-6: x=..., y=... with "and"
+    # Groups 7-8: y=..., x=... with "and"
+    # Groups 9-10: (x, y) format
+    if match.group(1) is not None:
+        x_str, y_str = match.group(1), match.group(2)
+    elif match.group(3) is not None:
+        y_str, x_str = match.group(3), match.group(4)
+    elif match.group(5) is not None:
+        x_str, y_str = match.group(5), match.group(6)
+    elif match.group(7) is not None:
+        y_str, x_str = match.group(7), match.group(8)
+    else:
+        x_str, y_str = match.group(9), match.group(10)
+    
+    return Fraction(x_str), Fraction(y_str)
+
+
 class Practice:
     """One problem, and how much of its solution has been shown."""
 
