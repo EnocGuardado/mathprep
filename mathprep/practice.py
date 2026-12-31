@@ -168,11 +168,13 @@ class Practice:
             try:
                 n1, n2 = parse_quadratic(text)
             except ValueError:
-                # Check if they only gave one solution
+                # Check if they gave a single valid number
                 try:
                     parse_answer(text)
-                    raise ValueError("This equation has two solutions. Give both, such as x = -3 or x = -2.")
+                    # Valid number format but only one solution - wrong answer
+                    return False
                 except ValueError:
+                    # Not a valid number either - unreadable input
                     raise
             expected = self._steps[-1].result
             # expected.result is a string like "x = -3 or x = -2"
