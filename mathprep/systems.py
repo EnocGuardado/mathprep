@@ -156,17 +156,9 @@ def new_problem(level: int, rng: random.Random) -> System:
             continue
         # For level 3, ensure after elimination the x coefficient is not 0 or 1
         if level == 3:
-            # Simulate step a (if it would occur) and step b to get the resulting coefficient of x
-            coeff_a = a1
-            coeff_b = b1
-            # Step a would occur because b1 and b2 are not equal nor opposite by construction
-            k = Fraction(-b2, b1)
-            coeff_a = coeff_a * k
-            coeff_b = coeff_b * k  # this should now be -b2
-            # Step b will be addition (since coeff_b == -b2 after multiplication)
-            coeff_a = coeff_a + a2
-            # coeff_b becomes 0
-            if coeff_a == 0 or coeff_a == 1:
+            # The x coefficient left without y. If it is 1, there is nothing to divide by.
+            left = a1 - a2 if level == 2 else a1 * (-b2 // b1) + a2
+            if left == 1:
                 continue
         # All checks passed
         return System(first, second)
