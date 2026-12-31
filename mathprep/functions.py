@@ -120,7 +120,7 @@ class Step(dict):
     """
 
     def __init__(self, instruction: str, result: str):
-        super().__init__(result=instruction, instruction=result)
+        super().__init__(instruction=instruction, result=result)
         self._instruction = instruction
         self._result = result
 
