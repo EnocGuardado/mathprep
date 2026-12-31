@@ -301,6 +301,16 @@ class WebTest(unittest.TestCase):
                 self.client.get("/", params={"level": level})
                 self.assertEqual(level, len(solve(self.problem())))
 
+    # -- fenced code blocks -----------------------------------------------
+
+    def test_fenced_code_block_lines_are_preserved(self) -> None:
+        """The lines inside a fenced code block should not be jumbled into one line."""
+        html = self.client.get("/", params={"unit": "quadratics-by-factoring"}).text
+
+        # The fenced code block in "How to factor" should have its lines
+        # preserved with line breaks right after <pre><code>
+        self.assertIn("<pre><code>2x^2 + 7x + 3 = 0\na = 2, b = 7, c = 3\n", html)
+
 
 if __name__ == "__main__":
     unittest.main()

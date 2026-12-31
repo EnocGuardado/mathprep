@@ -22,7 +22,7 @@ templates = Jinja2Templates(directory=str(_ROOT / "templates"))
 _LESSONS: dict[str, str] = {
     unit.slug: to_html(
         (_ROOT / "lessons" / "algebra-1" / f"{unit.slug}.md").read_text(encoding="utf-8"),
-        extensions=["tables"],
+        extensions=["tables", "fenced_code"],
     )
     for unit in UNITS
 }
