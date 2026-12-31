@@ -41,7 +41,7 @@ class SolveLevel1Test(unittest.TestCase):
         # f(x) = 2x^2 - 3x + 1, find f(-2)
         # After substituting x = -2: 2(-2)^2 - 3(-2) + 1 = 8 + 6 + 1 = 15
         func = Function("quadratic", 2, -3, 1)
-        steps = solve.Level1(func, -2)  # Will need to adjust after implementing
+        steps = solve.Level1(func, -2)
         # Check steps exist and have correct structure
         self.assertEqual(3, len(steps))
 
@@ -59,13 +59,12 @@ class SolveLevel2Test(unittest.TestCase):
         # f(x) = 2x + 1, g(x) = x^2 - 3, find f(g(2))
         # g(2) = 2^2 - 3 = 4 - 3 = 1
         # f(1) = 2*1 + 1 = 3
-        from mathprep.functions import solve as func_solve
         f = Function("linear", 2, 1)
         g = Function("quadratic", 1, 0, -3)
-        steps = func_solve.Level2(f, g, 2)
+        steps = solve.Level2(f, g, 2)
         self.assertEqual(3, len(steps))
         # First step should show g(2)
-        # Second step should show f(g(2))
+        # Second step should show f(g(2)))
 
 
 class SolveLevel3Test(unittest.TestCase):
@@ -73,9 +72,8 @@ class SolveLevel3Test(unittest.TestCase):
         # f(x) = 3x - 5, find f^-1(7)
         # f(x) = 7 => 3x - 5 = 7 => 3x = 12 => x = 4
         # So f^-1(7) = 4
-        from mathprep.functions import solve as func_solve
         func = Function("linear", 3, -5)
-        steps = func_solve.Level3(func, 7)
+        steps = solve.Level3(func, 7)
         self.assertEqual(3, len(steps))
         # Should explain that f^-1(7) is the x for which f(x) = 7
 
@@ -128,7 +126,7 @@ class SolveVerifiesAnswersTest(unittest.TestCase):
             x = prob["x"]
             steps = solve.Level1(func, x)
             # Last step should be the answer
-            answer = int(steps[-1].result)
+            answer = int(steps[-1]["result"])
             # Evaluate directly
             expected = func.a * x * x + func.b * x + func.c
             self.assertEqual(answer, expected)
@@ -141,7 +139,7 @@ class SolveVerifiesAnswersTest(unittest.TestCase):
             g = prob["g"]
             x = prob["x"]
             steps = solve.Level2(f, g, x)
-            answer = int(steps[-1].result)
+            answer = int(steps[-1]["result"])
             # Evaluate: g(x) first, then f(g(x))
             g_val = g.a * x * x + g.b * x + g.c
             expected = f.a * g_val + f.b
@@ -154,7 +152,7 @@ class SolveVerifiesAnswersTest(unittest.TestCase):
             func = prob["func"]
             y = prob["y"]
             steps = solve.Level3(func, y)
-            answer = int(steps[-1].result.split("=")[-1].strip())
+            answer = int(steps[-1]["result"].split("=")[-1].strip())
             # Verify: f(answer) should equal y
             # func is linear: a*x + b = y => x = (y - b) / a
             expected = (y - func.b) // func.a
