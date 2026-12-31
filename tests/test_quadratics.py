@@ -114,7 +114,7 @@ class RootsTest(unittest.TestCase):
 
 class SolveTest(unittest.TestCase):
     def test_level_1_basic(self):
-        # x^2 + 5x = 0
+        # x^2 + 5x = 0 -> roots -5, 0
         quad = Quadratic(1, 5, 0)
         steps = solve(quad)
 
@@ -124,7 +124,7 @@ class SolveTest(unittest.TestCase):
         self.assertEqual("Set each factor equal to zero.", steps[1].instruction)
         self.assertEqual("x = 0 or x + 5 = 0", steps[1].result)
         self.assertEqual("Solve for x.", steps[2].instruction)
-        self.assertEqual("x = 0 or x = -5", steps[2].result)
+        self.assertEqual("x = -5 or x = 0", steps[2].result)
 
     def test_level_1_negative_b(self):
         # x^2 - 3x = 0
