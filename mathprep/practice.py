@@ -115,18 +115,15 @@ def parse_quadratic(text: str) -> tuple[Fraction, Fraction]:
     cleaned = "".join(text.split()).replace("\u2212", "-")
     match = _QUADRATIC.fullmatch(cleaned)
     if not match:
-        raise ValueError("Type two solutions, such as x = -3 or x = -2, -3, -2, or -3 and -2.")
+        raise ValueError("There are two solutions. Type both, such as x = -3 or x = -2.")
     
     if match.group("x1") is not None:
-        # Format: x = ..., x = ...
         n1 = Fraction(match.group("x1"))
         n2 = Fraction(match.group("x2"))
     else:
-        # Format: just two numbers
         n1 = Fraction(match.group("n1"))
         n2 = Fraction(match.group("n2"))
     
-    # Return sorted
     return (n1, n2) if n1 <= n2 else (n2, n1)
 
 
