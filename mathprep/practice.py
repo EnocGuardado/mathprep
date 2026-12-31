@@ -11,7 +11,7 @@ from .systems import System, solve as solve_system
 # a decimal, or an integer.  Used by all parsers.
 _NUMBER = r"[+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)"
 
-_ANSWER = re.compile(r"(?:x\s*=\s*)?" + _NUMBER, re.ASCII | re.IGNORECASE)
+_ANSWER = re.compile(r"(?:x\s*=\s*)?(" + _NUMBER + ")", re.ASCII | re.IGNORECASE)
 
 _INEQUALITY = re.compile(
     r"(?:x\s*([<>]=?|[≤≥])\s*(" + _NUMBER + r"))|"
