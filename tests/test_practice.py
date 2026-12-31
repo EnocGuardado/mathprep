@@ -86,5 +86,64 @@ class PracticeTest(unittest.TestCase):
         self.assertTrue(practice.solution_shown)
 
 
+class ParseSystemTest(unittest.TestCase):
+    def test_accepts_valid_system_answers(self):
+        cases = [
+            ("x = 3, y = 2", (Fraction(3), Fraction(2))),
+            ("y = 2, x = 3", (Fraction(3), Fraction(2))),
+            ("x=3 and y=2", (Fraction(3), Fraction(2))),
+            ("y=2 and x=3", (Fraction(3), Fraction(2))),
+            ("x=3;y=2", (Fraction(3), Fraction(2))),
+            ("y=2;x=3", (Fraction(3), Fraction(2))),
+            ("(3, 2)", (Fraction(3), Fraction(2))),
+            ("( -2, 5 )", (Fraction(-2), Fraction(5))),
+            ("x = -3/2, y = 5", (Fraction(-3, 2), Fraction(5))),
+            ("y = -1.5, x = 2", (Fraction(2), Fraction(-3, 2))),
+        ]
+        for text, expected in cases:
+            with self.subTest(text):
+                self.assertEqual(expected, parse_system(text))
+
+    def test_rejects_invalid_system_answers(self):
+        for text in ["", "x = 3", "y = 2", "x = 3 y = 2", "3, 2", "x=3,y", "(3)", "x=3,y=2,z=1"]:
+            with self.subTest(text), self.assertRaises(ValueError):
+                parse_system(text)
+
+
+class SystemPracticeTest(unittest.TestCase):
+    def test_grades_system_answer(self):
+        # System: 2x + 3y = 12, 4x - 3y = 6 -> solution x=3, y=2
+        system = System(Line(2, 3, 12), Line(4, -3, 6))
+        practice = Practice(system)
+
+        self.assertTrue(practice.is_correct("x = 3, y = 2"))
+        self.assertTrue(practice.is_correct("y = 2, x = 3"))
+        self.assertTrue(practice.is_correct("x=3 and y=2"))
+        self.assertTrue(practice.is_correct("(3, 2)"))
+        self.assertFalse(practice.is_correct("x = 2, y = 3"))
+        self.assertFalse(practice.is_correct("x = 3, y = 3"))
+
+    def test_system_is_correct_raises_valueerror(self):
+        system = System(Line(2, 3, 12), Line(4, -3, 6))
+        practice = Practice(system)
+        for text in ["3", "x = 3", "y = 2", "", "x=3,y"]:
+            with self.subTest(text):
+                with self.assertRaises(ValueError):
+                    practice.is_correct(text)
+
+    def test_system_help_reveals_one_step_at_a_time(self):
+        system = System(Line(2, 3, 12), Line(4, -3, 6))
+        practice = Practice(system)
+
+        self.assertEqual("Hint: Add the second equation to the first.", practice.next_help())
+        self.assertFalse(practice.solution_shown)
+        self.assertEqual("That gives 6x + 0y = 18. Next: Divide the first equation by 6.", practice.next_help())
+        self.assertFalse(practice.solution_shown)
+        self.assertEqual("That gives x = 3. Next: Put x = 3 into the second equation and solve for y.", practice.next_help())
+        self.assertFalse(practice.solution_shown)
+        self.assertEqual("That gives x = 3 and y = 2.", practice.next_help())
+        self.assertTrue(practice.solution_shown)
+
+
 if __name__ == "__main__":
     unittest.main()
