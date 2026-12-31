@@ -49,11 +49,11 @@ class NewProblemTest(unittest.TestCase):
                 yield level, new_problem(level, rng)
 
     def test_every_step_keeps_the_original_solution(self):
-        for _level, problem in self.problems():
+        for level, problem in self.problems():
             x = solve(problem)[-1].result.d
             for equation in [problem, *(step.result for step in solve(problem))]:
                 left, right = equation.a * x + equation.b, equation.c * x + equation.d
-                self.assertEqual(left, right, f"_level {_level}: {problem}")
+                self.assertEqual(left, right, f"level {level}: {problem}")
 
     def test_answers_are_small_whole_numbers(self):
         for level, problem in self.problems():
