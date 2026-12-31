@@ -2,7 +2,6 @@
 
 import random
 from dataclasses import dataclass
-from typing import Callable
 
 
 @dataclass(frozen=True)
@@ -18,6 +17,12 @@ class Function:
     a: int
     b: int
     c: int = 0
+
+    def __str__(self) -> str:
+        """Return textbook-style representation."""
+        if self.type == "linear":
+            return _format_linear(self)
+        return _format_quadratic(self)
 
 
 def _format_linear(func: Function) -> str:
@@ -123,7 +128,6 @@ def solve_level1(func: Function, x: int) -> list[Step]:
     x_str = f"({x})" if x < 0 else str(x)
 
     # x^2 term: func.a * x^2
-    x2_val = func.a * x * x
     if func.a == 1:
         x2_str = f"{x_str}^2"
     elif func.a == -1:
@@ -134,7 +138,6 @@ def solve_level1(func: Function, x: int) -> list[Step]:
     # x term: func.b * x
     terms: list[str] = [x2_str]
     if func.b != 0:
-        x_val_b = func.b * x
         if func.b == 1:
             x_b_str = f"+ {x_str}"
         elif func.b == -1:
@@ -274,7 +277,7 @@ def solve_level3(func: Function, y: int) -> list[Step]:
 
     # Step 1: Explain what inverse means
     # f^{-1}(y) is the x for which f(x) = y
-    step1_instruction = f"Find f^{{{-1}}}({y}) by solving f(x) = {y}."
+    step1_instruction = f"Find f}{{^{-1}}}({y}) by solving f(x) = {y}."
     # Step 2: Set up the equation and show the solving process
     # f(x) = a*x + b = y
     # a*x = y - b
@@ -287,7 +290,7 @@ def solve_level3(func: Function, y: int) -> list[Step]:
 
     # Step 3: State the answer
     step3_instruction = "State the inverse function value."
-    step3_result = f"f^{{{-1}}}({y}) = {answer}"
+    step3_result = f"f}{{^{-1}}}({y}) = {answer}"
 
     return [
         Step[step1_instruction, equation_str],
@@ -297,11 +300,26 @@ def solve_level3(func: Function, y: int) -> list[Step]:
 
 
 # Module-level solve namespace: solve.Level1, solve.Level2, solve.Level3
-solve: dict[int, Callable] = {
-    1: solve_level1,
-    2: solve_level2,
-    3: solve_level3,
-}
+# This allows: from mathprep.functions import solve; solve.Level1(func, x)
+_solve_level1 = solve_level1
+_solve_level2 = solve_level2
+_solve_level3 = solve_level3
+
+
+class _SolveNamespace:
+    """Namespace holding the solve functions per level."""
+
+    def Level1(self, func: Function, x: int) -> list[Step]:
+        return _solve_level1(func, x)
+
+    def Level2(self, f: Function, g: Function, x: int) -> list[Step]:
+        return _solve_level2(f, g, x)
+
+    def Level3(self, func: Function, y: int) -> list[Step]:
+        return _solve_level3(func, y)
+
+
+solve = _SolveNamespace()
 
 
 LEVELS: dict[int, str] = {
