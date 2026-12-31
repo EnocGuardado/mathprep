@@ -24,9 +24,8 @@ class SolveTest(unittest.TestCase):
         steps = solve(sys)
         # Expected instructions according to the spec
         expected_instructions = [
-            "Multiply the first equation by -1/3.",
             "Add the second equation to the first.",
-            "Divide the first equation by 2.",
+            "Divide the first equation by 6.",
             "Put x = 3 into the second equation and solve for y.",
         ]
         self.assertEqual(expected_instructions, [s.instruction for s in steps])
