@@ -141,16 +141,14 @@ class Quadratic:
         if not valid:
             raise ValueError("cannot factor with integer coefficients")
 
-        # Sort factors for deterministic output:
-        # Primary: leading coefficient descending (larger first)
-        # Secondary: constant term ascending
-        def factor_key(f):
+        # Sort each factorization's factors by their root value (smaller root first)
+        # Root for factor (p, q) is -q/p
+        def root_value(f):
             pa, pb = f
-            return (-abs(pa), pb)
+            return -Fraction(pb, pa)
 
-        # Sort each factorization's factors
         for factors in valid:
-            factors.sort(key=factor_key)
+            factors.sort(key=root_value)
 
         # Sort factorizations lexicographically and pick first
         valid.sort()
