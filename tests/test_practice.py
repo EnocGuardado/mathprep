@@ -231,8 +231,14 @@ class QuadraticPracticeTest(unittest.TestCase):
         self.assertTrue(practice.is_correct("-1/2, -3"))
         self.assertTrue(practice.is_correct("x = -1/2 or x = -3"))
         self.assertFalse(practice.is_correct("x = 3 or x = 1/2"))
-        self.assertFalse(practice.is_correct("-3"))
-        self.assertFalse(practice.is_correct("-1/2"))
+        for text in ["-3", "-1/2", "x = -3", "x = -1/2"]:
+            with self.subTest(text):
+                with self.assertRaises(ValueError) as cm:
+                    practice.is_correct(text)
+                self.assertEqual(
+                    "There are two solutions. Type both, such as x = -3 or x = -2.",
+                    str(cm.exception),
+                )
 
     def test_quadratic_is_correct_raises_valueerror_on_bad_input(self):
         quad = Quadratic(1, 5, 6)
