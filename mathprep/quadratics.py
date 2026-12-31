@@ -3,9 +3,7 @@
 import random
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Union
-
-Number = int | Fraction
+from math import gcd
 
 
 def _format_quadratic(a: int, b: int, c: int) -> str:
