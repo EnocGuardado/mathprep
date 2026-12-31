@@ -276,9 +276,12 @@ def solve_level3(func: Function, y: int) -> list[Step]:
     # a*x = y - b
     # x = (y - b) / a
     a, b = func.a, func.b
-    # Format the equation without "+ -" or "- -" issues
-    # Always show ax + b = y format
-    equation_str = f"{a}x + {b} = {y}"
+    # Format the equation without "+ -" issues
+    # If b is negative, show "ax - abs(b) = y" instead of "ax + -abs(b) = y"
+    if b < 0:
+        equation_str = f"{a}x - {abs(b)} = {y}"
+    else:
+        equation_str = f"{a}x + {b} = {y}"
 
     # Solve: a*x = y - b
     # Format the solution step: need to handle the sign of b properly
