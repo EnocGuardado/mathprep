@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Step:
-    """One step in a solution, with an instruction and the result after it."""
+    """One step in a solution, with an instruction and the result."""
     instruction: str
     result: str
 
@@ -18,6 +18,7 @@ class Function:
     Supported types: "linear" (f(x) = ax + b) or "quadratic" (f(x) = ax^2 + bx + c).
     Coefficients are stored so that formatting can follow textbook style:
     no "1x", no "+ -5", no zero terms.
+    The string representation is the expression part only, without "f(x) = " prefix.
     """
 
     type: str
@@ -26,14 +27,14 @@ class Function:
     c: int = 0
 
     def __str__(self) -> str:
-        """Return textbook-style representation."""
+        """Return textbook-style expression without 'f(x) = ' prefix."""
         if self.type == "linear":
             return _format_linear(self)
         return _format_quadratic(self)
 
 
 def _format_linear(func: Function) -> str:
-    """Write linear function f(x) = ax + b in textbook style."""
+    """Write linear function expression ax + b in textbook style."""
     # No "1x", no "+ -5", no zero terms
     if func.a == 1:
         x_part = "x"
@@ -43,15 +44,15 @@ def _format_linear(func: Function) -> str:
         x_part = f"{func.a}x"
 
     if func.b == 0:
-        return f"f(x) = {x_part}"
+        return x_part
     elif func.b > 0:
-        return f"f(x) = {x_part} + {func.b}"
+        return f"{x_part} + {func.b}"
     else:
-        return f"f(x) = {x_part} - {abs(func.b)}"
+        return f"{x_part} - {abs(func.b)}"
 
 
 def _format_quadratic(func: Function) -> str:
-    """Write quadratic function f(x) = ax^2 + bx + c in textbook style."""
+    """Write quadratic function expression ax^2 + bx + c in textbook style."""
     # No "1x", no "+ -5", no zero terms
     parts: list[str] = []
 
@@ -92,7 +93,7 @@ def _format_quadratic(func: Function) -> str:
             parts.append(str(func.c) if func.c > 0 else f"- {abs(func.c)}")
 
     left = " ".join(parts) if parts else "0"
-    return f"f(x) = {left}"
+    return left
 
 
 def _evaluate_quadratic(func: Function, x: int) -> int:
@@ -228,8 +229,7 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     step1_result = f"g({x}) = {g_value_str}"
 
     # Step 2: Substitute the inner result into f(x)
-    # f(inner) = p * inner + q
-    # inner_str: use the value with brackets if negative
+    # f(x) = a*x + b, so f(inner) = a * inner + b
     inner_str = g_value_str
 
     # f(x) = a*x + b, so f(inner) = a * inner + b
@@ -326,9 +326,9 @@ solve = _SolveNamespace()
 
 
 LEVELS: dict[int, str] = {
-    1: "Evaluate a function: f(x) = 2x^2 - 3x + 1. Find f(-2).",
-    2: "Compose two functions: find f(g(2)) given f(x) = 2x + 1, g(x) = x^2 - 3.",
-    3: "Use an inverse function: f(x) = 3x - 5. Find f^-1(7).",
+    1: "Evaluate a function",
+    2: "Compose two functions",
+    3: "Use an inverse function",
 }
 
 
