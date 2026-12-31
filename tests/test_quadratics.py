@@ -155,12 +155,12 @@ class SolveTest(unittest.TestCase):
         self.assertEqual("x = 2 or x = 3", steps[2].result)
 
     def test_level_2_mixed_signs(self):
-        # x^2 - x - 6 = 0 -> (x - 3)(x + 2) = 0
+        # x^2 - x - 6 = 0 -> roots -2, 3
         quad = Quadratic(1, -1, -6)
         steps = solve(quad)
 
-        self.assertEqual("(x - 3)(x + 2) = 0", steps[0].result)
-        self.assertEqual("x - 3 = 0 or x + 2 = 0", steps[1].result)
+        self.assertEqual("(x + 2)(x - 3) = 0", steps[0].result)
+        self.assertEqual("x + 2 = 0 or x - 3 = 0", steps[1].result)
         self.assertEqual("x = -2 or x = 3", steps[2].result)
 
     def test_level_3_basic(self):
