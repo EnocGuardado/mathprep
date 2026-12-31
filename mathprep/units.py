@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from mathprep.inequalities import LEVELS as INEQ_LEVELS, new_problem as new_inequality_problem
 from mathprep.linear import LEVELS as EQ_LEVELS, new_problem as new_equation_problem
+from mathprep.quadratics import LEVELS as QUAD_LEVELS, new_problem as new_quadratic_problem
 from mathprep.systems import LEVELS as SYS_LEVELS, new_problem as new_system_problem
 
 if TYPE_CHECKING:
@@ -44,5 +45,12 @@ UNITS = [
         levels=SYS_LEVELS,
         new_problem=new_system_problem,
         answer_label="Answer (such as x = 3, y = 2):",
+    ),
+    Unit(
+        slug="quadratics-by-factoring",
+        name="Solving quadratics by factoring",
+        levels=QUAD_LEVELS,
+        new_problem=new_quadratic_problem,
+        answer_label="Answer (such as x = -3 or x = -2):",
     ),
 ]

@@ -3,6 +3,7 @@
 import random
 import unittest
 from fractions import Fraction
+from pathlib import Path
 
 from mathprep.quadratics import LEVELS, Quadratic, Step, solve, new_problem
 
@@ -317,6 +318,36 @@ class FormatTest(unittest.TestCase):
         self.assertEqual("2x^2 - 3 = 0", str(Quadratic(2, 0, -3)))
         self.assertEqual("x^2 + x = 0", str(Quadratic(1, 1, 0)))
         self.assertEqual("x^2 - x = 0", str(Quadratic(1, -1, 0)))
+
+
+class LessonExampleTest(unittest.TestCase):
+    """The worked examples in the lesson must match what the code produces."""
+
+    def test_lesson_examples_match_solve_output(self):
+        """Read the lesson and verify each level's equation and every solve() step result appears in the text."""
+        lesson_path = Path(__file__).parent.parent / "lessons" / "algebra-1" / "quadratics-by-factoring.md"
+        lesson_text = lesson_path.read_text()
+
+        # Level 1: x^2 + 5x = 0
+        quad = Quadratic(1, 5, 0)
+        steps = solve(quad)
+        self.assertIn(str(quad), lesson_text, "Level 1 equation not found in lesson")
+        for step in steps:
+            self.assertIn(step.result, lesson_text, f"Level 1 step result not found: {step.result}")
+
+        # Level 2: x^2 + 5x + 6 = 0
+        quad = Quadratic(1, 5, 6)
+        steps = solve(quad)
+        self.assertIn(str(quad), lesson_text, "Level 2 equation not found in lesson")
+        for step in steps:
+            self.assertIn(step.result, lesson_text, f"Level 2 step result not found: {step.result}")
+
+        # Level 3: 2x^2 + 7x + 3 = 0
+        quad = Quadratic(2, 7, 3)
+        steps = solve(quad)
+        self.assertIn(str(quad), lesson_text, "Level 3 equation not found in lesson")
+        for step in steps:
+            self.assertIn(step.result, lesson_text, f"Level 3 step result not found: {step.result}")
 
 
 if __name__ == "__main__":
