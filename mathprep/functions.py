@@ -69,7 +69,8 @@ def _format_quadratic(func: Function) -> str:
             if func.b > 0:
                 parts.append(f"+ {term}")
             else:
-                parts.append(f"- {abs(term)}")
+                # term already includes the sign (e.g. "-3x"), so use it directly
+                parts.append(f"- {term[1:]}" if term.startswith("-") else f"- {term}")
         else:
             parts.append(term)
 
