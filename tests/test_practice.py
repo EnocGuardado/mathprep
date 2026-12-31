@@ -1,11 +1,11 @@
 import unittest
 from fractions import Fraction
 
+from mathprep.inequalities import Inequality
 from mathprep.linear import Equation
 from mathprep.practice import Practice, parse_answer, parse_inequality, parse_system, parse_quadratic
 from mathprep.quadratics import Quadratic
 from mathprep.systems import System, Line
-from mathprep.inequalities import Inequality
 
 
 class ParseAnswerTest(unittest.TestCase):
