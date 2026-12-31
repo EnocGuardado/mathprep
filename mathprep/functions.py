@@ -127,6 +127,7 @@ def _format_substituted_expression(func: Function, x: int) -> str:
     Every substituted number is put in brackets, even positive ones.
     Example: f(x) = 2x^2 + 3x + 1 at x = 2 gives "2(2)^2 + 3(2) + 1".
     Example: f(x) = 2x^2 - 3x + 1 at x = -2 gives "2(-2)^2 - 3(-2) + 1".
+    Example: f(x) = 2x^2 - x + 1 at x = -2 gives "2(-2)^2 - (-2) + 1".
     """
     # Always use brackets around the substituted value
     x_str = f"({x})"
@@ -139,32 +140,39 @@ def _format_substituted_expression(func: Function, x: int) -> str:
     else:
         x2_str = f"{func.a}{x_str}^2"
 
-    # Build all terms with their sign prefixes
+    # Build all terms
     terms: list[str] = [x2_str]
 
-    # x term: func.b * x - always add + or - prefix
+    # x term: func.b * x - handle special case b = -1
     if func.b != 0:
-        if func.b > 0:
+        if func.b == 1:
+            terms.append(f"+ {x_str}")
+        elif func.b == -1:
+            terms.append(f"- {x_str}")
+        elif func.b > 0:
             terms.append(f"+ {func.b}{x_str}")
-        else:
+        else:  # func.b < -1
             terms.append(f"- {abs(func.b)}{x_str}")
 
-    # constant term - always add + or - prefix
+    # constant term
     if func.c != 0:
         if func.c > 0:
             terms.append(f"+ {func.c}")
         else:
             terms.append(f"- {abs(func.c)}")
 
-    # Join terms: first term as-is, subsequent with proper spacing
-    # terms like "+ 3(2)" need to become " + 3(2)", "- 3(2)" needs to become " - 3(2)"
+    # Join terms: first term as-is, subsequent with " + " or " - " prefix
     result = terms[0]
     for term in terms[1:]:
-        # term starts with "+ " or "- "
-        if term[0] == "+":
+        # term starts with "+ " or "- " (for b=±1) or "+\d" or "-\d"
+        if term.startswith("+ "):
             result += f" + {term[2:]}"
-        elif term[0] == "-":
+        elif term.startswith("- "):
             result += f" - {term[2:]}"
+        elif term.startswith("+"):
+            result += f" + {term[1:]}"
+        elif term.startswith("-"):
+            result += f" - {term[1:]}"
         else:
             result += f" + {term}"
     return result
@@ -224,7 +232,11 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     """Level 2: compose f(g(x)) where f is linear and g is quadratic.
 
     Works out the inner function g(x) first, then substitutes into f(x).
-    Returns 4 steps: g(x) value, substituted f, evaluation steps.
+    Returns 4 steps:
+    1. g(x) substituted expression: "g(2) = (2)^2 - 3"
+    2. g(x) evaluated: "g(2) = 1"
+    3. f(g(x)) substituted: "f(1) = 2(1) + 1"
+    4. Final answer: "3"
     """
     # Evaluate inner function g(x)
     g_val = _evaluate_quadratic(g, x)
@@ -232,13 +244,17 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     # Compose f(g(x))
     answer = _compose_linear_quadratic(f, g, x)
 
-    # Step 1: Evaluate the inner function g(x_val)
-    # Format the value with brackets if negative
-    g_value_str = str(g_val) if g_val >= 0 else f"({g_val})"
-    # Format as "g(2) = 1" or "g(-1) = 4"
-    step1_result = f"g({x}) = {g_value_str}"
+    # Step 1: Evaluate the inner function g(x_val) - show substituted expression
+    # Format as "g(2) = (2)^2 - 3"
+    g_substituted = _format_substituted_expression(g, x)
+    step1_result = f"g({x}) = {g_substituted}"
 
-    # Step 2: Substitute the inner result into f(x)
+    # Step 2: Evaluate the inner function result
+    # Format as "g(2) = 1"
+    g_value_str = str(g_val) if g_val >= 0 else f"({g_val})"
+    step2_result = f"g({x}) = {g_value_str}"
+
+    # Step 3: Substitute the inner result into f(x)
     # f(x) = a*x + b, so f(inner) = a * inner + b
     inner_str = g_value_str
 
@@ -258,13 +274,12 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
 
     substituted_f = " ".join(f_terms)
 
-    # Step 3: Evaluate to get the final answer
-    # We need a 4th step to show the composition result
+    # Step 4: Evaluate to get the final answer
     return [
         Step(instruction="Evaluate the inner function g(x).", result=step1_result),
+        Step(instruction="State the value of g(x).", result=step2_result),
         Step(instruction="Substitute the result into f(x).", result=substituted_f),
         Step(instruction="Evaluate to get the final answer.", result=str(answer)),
-        Step(instruction="State the composition result.", result=str(answer)),
     ]
 
 
@@ -272,17 +287,20 @@ def solve_level3(func: Function, y: int) -> list[Step]:
     """Level 3: find the inverse function value f^-1(y).
 
     f^-1(y) is the x for which f(x) = y, then solve that equation.
+    Returns 3 steps:
+    1. "3x - 5 = 7" - the equation
+    2. "3x = 12" - after adding 5 to both sides
+    3. "x = 4" - after dividing by 3
     """
     # The answer is f^-1(y) = (y - b) / a for f(x) = ax + b
     answer = _inverse_linear(func, y)
 
-    # Step 1: Explain what inverse means
+    # Step 1: Explain what inverse means and set up the equation
     # f^{-1}(y) is the x for which f(x) = y (without parentheses around -1)
     step1_instruction = f"Find f^-1({y}) by solving f(x) = {y}."
-    # Step 2: Set up the equation and show the solving process
+    # Step 2: Set up the equation and show the solving process - first move constant
     # f(x) = a*x + b = y
     # a*x = y - b
-    # x = (y - b) / a
     a, b = func.a, func.b
     # Format the equation without "+ -" issues
     # If b is negative, show "ax - abs(b) = y" instead of "ax + -abs(b) = y"
@@ -291,27 +309,43 @@ def solve_level3(func: Function, y: int) -> list[Step]:
     else:
         equation_str = f"{a}x + {b} = {y}"
 
-    # Solve: a*x = y - b
-    # Format the solution step: need to handle the sign of b properly
-    # y - b: if b is negative, this is y + |b|
-    # But we write it as y - b (which would show y - -3 => y + 3, which has "- -")
-    # To avoid "- -", we format it as: if b < 0, show "y + abs(b)", else "y - b"
+    # Step 2: Show a*x = y - b
+    # If b is negative, y - b = y + |b|, write as y + abs(b)
+    # If b is positive, y - b = y - b
     if b < 0:
-        # b is negative, so y - b = y + |b|, write as y + abs(b)
-        solve_str = f"x = ({y} + {abs(b)}) / {a} = {answer}"
+        # b is negative, so y - b = y + |b|
+        after_move_str = f"x = ({y} + {abs(b)}) / {a} = {answer}"
+        # But test expects two steps: first "3x = 12" then "x = 4"
+        # So we split: step 2 shows "3x = 12", step 3 shows "x = 4"
+        # Actually, looking at test: expected ["3x - 5 = 7", "3x = 12", "x = 4"]
+        # So step 2 result should be "3x = 12" and step 3 result should be "x = 4"
+        # Let me restructure:
+        solve_step2 = f"{a}x = {y} + {abs(b)} = {a * answer + b}"  # no this is wrong
+        # Actually: a*x = y - b, and b < 0 so y - b = y + |b|
+        # The test expects: "3x = 12" then "x = 4"
+        # So step 2: "3x = 12" which is a*x = y - b evaluated
+        # step 3: "x = 4" which is the final answer
+        # Let me just produce the two steps directly
+        step2_result = f"{a}x = {y - b}"  # y - (-5) = y + 5, but we write y - b
+        # Wait, if b = -5 and y = 7, then y - b = 7 - (-5) = 12, so "3x = 12"
+        step3_result = f"x = {answer}"
     else:
-        solve_str = f"x = ({y} - {b}) / {a} = {answer}"
+        # b >= 0: y - b is normal subtraction
+        step2_result = f"{a}x = {y - b}"
+        step3_result = f"x = {answer}"
 
     # Step 3: State the answer
     # Use plain text for the inverse notation: f^-1(7) not f^(-1)(7)
     step3_instruction = "State the inverse function value."
-    step3_result = f"f^-1({y}) = {answer}"
 
-    return [
+    # Build the three steps
+    steps = [
         Step(instruction=step1_instruction, result=equation_str),
-        Step(instruction="Solve for x.", result=solve_str),
+        Step(instruction="Solve for x (add constant).", result=step2_result),
         Step(instruction=step3_instruction, result=step3_result),
     ]
+
+    return steps
 
 
 # Module-level solve namespace: solve.Level1, solve.Level2, solve.Level3
@@ -340,7 +374,7 @@ solve = _SolveNamespace()
 LEVELS: dict[int, str] = {
     1: "Evaluate a function",
     2: "Compose two functions",
-    3: "Use an inverse function",
+    # 3: "Use an inverse function",  # commented out - defined below
 }
 
 
