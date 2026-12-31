@@ -11,14 +11,11 @@ from .systems import System, solve as solve_system
 # a decimal, or an integer.  Used by all parsers.
 _NUMBER = r"[+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)"
 
-# Capturing version for use in regexes that need to extract the number
-_NUMBER_CAP = "(" + _NUMBER + ")"
-
-_ANSWER = re.compile(r"(?:x\s*=\s*)?" + _NUMBER_CAP, re.ASCII | re.IGNORECASE)
+_ANSWER = re.compile(r"(?:x\s*=\s*)?(" + _NUMBER + ")", re.ASCII | re.IGNORECASE)
 
 _INEQUALITY = re.compile(
-    r"(?:x\s*([<>]=?|[≤≥])\s*" + _NUMBER_CAP + r")|"
-    r"(" + _NUMBER_CAP + r")\s*([<>]=?|[≤≥])\s*x)",
+    r"(?:x\s*([<>]=?|[≤≥])\s*(" + _NUMBER + r"))|"
+    r"((" + _NUMBER + r")\s*([<>]=?|[≤≥])\s*x)",
     re.ASCII | re.IGNORECASE,
 )
 
