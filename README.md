@@ -72,9 +72,9 @@ If the AI tutor is unavailable, lessons, practice and grading still work.
 - Security scan and container build on every PR
 
 ### Next
-5. **AI tutor chat** inside a problem (hints, alternative explanations, questions)
-6. **Spaced review** of missed skills
-7. **More units**, in the order below
+1. **AI tutor chat** inside a problem (hints, alternative explanations, questions)
+2. **Spaced review** of missed skills
+3. **More units**, in the order below
 
 ### Which units come first
 
