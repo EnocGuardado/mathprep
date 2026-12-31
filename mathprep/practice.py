@@ -79,7 +79,7 @@ def parse_inequality(text: str) -> tuple[str, Fraction]:
     match = _INEQUALITY.fullmatch(cleaned)
     if not match:
         raise ValueError("Type an inequality, such as x > 4 or x <= -3/2.")
-    
+
     sign_normalize = {"≤": "<=", "≥": ">="}
     if match.group(1) is not None:
         sign = sign_normalize.get(match.group(1), match.group(1))
@@ -90,7 +90,7 @@ def parse_inequality(text: str) -> tuple[str, Fraction]:
         # Reverse sign if number is on the left, e.g. "-4 < x" means "x > -4"
         reverse_map = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
         sign = reverse_map[raw_sign]
-        
+
     return sign, Fraction(number_str)
 
 
