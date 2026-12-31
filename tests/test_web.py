@@ -342,6 +342,17 @@ class WebTest(unittest.TestCase):
                 self.assertNotIn("2x^2 + 7x + 3 = 0a = 2, b = 7, c = 3", block)
                 break
         
+        if not found_ac_example:
+            # Debug: print all pre/code blocks to see what's actually rendered
+            print("DEBUG: All <pre><code> blocks found:")
+            for i, block in enumerate(pre_code_blocks):
+                print(f"Block {i}: {repr(block[:200])}")
+            # Also check what <pre> blocks exist
+            pre_blocks = re.findall(r'<pre>(.*?)</pre>', html, re.DOTALL)
+            print("DEBUG: All <pre> blocks found:")
+            for i, block in enumerate(pre_blocks):
+                print(f"Pre block {i}: {repr(block[:200])}")
+        
         self.assertTrue(found_ac_example, "Should find the fenced code block with the ac method example")
 
 
