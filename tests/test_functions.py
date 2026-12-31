@@ -2,7 +2,7 @@
 
 import random
 import unittest
-from mathprep.functions import Function, LEVELS, new_problem, solve
+from mathprep.functions import Function, LEVELS, new_problem, solve  # noqa: E402
 
 
 class FunctionStrTest(unittest.TestCase):
@@ -126,7 +126,7 @@ class SolveVerifiesAnswersTest(unittest.TestCase):
             x = prob["x"]
             steps = solve.Level1(func, x)
             # Last step should be the answer
-            answer = int(steps[-1]["result"])
+            answer = int(steps[-1].result)
             # Evaluate directly
             expected = func.a * x * x + func.b * x + func.c
             self.assertEqual(answer, expected)
@@ -139,7 +139,7 @@ class SolveVerifiesAnswersTest(unittest.TestCase):
             g = prob["g"]
             x = prob["x"]
             steps = solve.Level2(f, g, x)
-            answer = int(steps[-1]["result"])
+            answer = int(steps[-1].result)
             # Evaluate: g(x) first, then f(g(x))
             g_val = g.a * x * x + g.b * x + g.c
             expected = f.a * g_val + f.b
@@ -152,7 +152,7 @@ class SolveVerifiesAnswersTest(unittest.TestCase):
             func = prob["func"]
             y = prob["y"]
             steps = solve.Level3(func, y)
-            answer = int(steps[-1]["result"].split("=")[-1].strip())
+            answer = int(steps[-1].result.split("=")[-1].strip())
             # Verify: f(answer) should equal y
             # func is linear: a*x + b = y => x = (y - b) / a
             expected = (y - func.b) // func.a
