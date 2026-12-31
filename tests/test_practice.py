@@ -137,9 +137,9 @@ class SystemPracticeTest(unittest.TestCase):
 
         self.assertEqual("Hint: Add the second equation to the first.", practice.next_help())
         self.assertFalse(practice.solution_shown)
-        self.assertEqual("That gives 6x + 0y = 18. Next: Divide the first equation by 6.", practice.next_help())
+        self.assertEqual("That gives 6x = 18 and 4x - 3y = 6. Next: Divide the first equation by 6.", practice.next_help())
         self.assertFalse(practice.solution_shown)
-        self.assertEqual("That gives x = 3. Next: Put x = 3 into the second equation and solve for y.", practice.next_help())
+        self.assertEqual("That gives x = 3 and 4x - 3y = 6. Next: Put x = 3 into the second equation and solve for y.", practice.next_help())
         self.assertFalse(practice.solution_shown)
         self.assertEqual("That gives x = 3 and y = 2.", practice.next_help())
         self.assertTrue(practice.solution_shown)
