@@ -57,22 +57,22 @@ def _format_quadratic(func: Function) -> str:
         else:
             parts.append(f"{func.a}x^2")
 
-    # x term
+    # x term: use absolute value in term, sign handled by display
     if func.b != 0:
         if func.b == 1:
             term = "x"
         elif func.b == -1:
-            term = "-x"
+            term = "x"
         else:
-            term = f"{func.b}x"
+            term = f"{abs(func.b)}x"
         if parts:
             if func.b > 0:
                 parts.append(f"+ {term}")
             else:
-                # term already includes the sign (e.g. "-3x"), so use it directly
-                parts.append(f"- {term[1:]}" if term.startswith("-") else f"- {term}")
+                parts.append(f"- {term}")
         else:
-            parts.append(term)
+            # First term, just show it (no leading +)
+            parts.append(term if func.b > 0 else f"- {term}")
 
     # constant term
     if func.c != 0:
@@ -82,7 +82,7 @@ def _format_quadratic(func: Function) -> str:
             else:
                 parts.append(f"- {abs(func.c)}")
         else:
-            parts.append(str(func.c))
+            parts.append(str(func.c) if func.c > 0 else f"- {abs(func.c)}")
 
     left = " ".join(parts) if parts else "0"
     return f"f(x) = {left}"
