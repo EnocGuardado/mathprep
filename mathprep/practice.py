@@ -1,6 +1,7 @@
 """Check answers and reveal help one step at a time."""
 
 import re
+
 from fractions import Fraction
 
 from .linear import Equation, solve
