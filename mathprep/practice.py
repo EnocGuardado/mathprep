@@ -5,6 +5,7 @@ from fractions import Fraction
 
 from .linear import Equation, solve
 from .inequalities import Inequality, solve as solve_inequality
+from .systems import System, solve as solve_system
 
 _ANSWER = re.compile(r"(?:x=)?([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+))", re.ASCII | re.IGNORECASE)
 
