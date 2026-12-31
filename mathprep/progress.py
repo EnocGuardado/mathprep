@@ -40,7 +40,7 @@ def save(unit: str, level: int, unaided: bool) -> None:
     with closing(_connect()) as connection, connection:
         connection.execute(
             "INSERT INTO progress (time, unit, level, unaided) VALUES (?, ?, ?, ?)",
-            (datetime.now(timezone.utc).isoformat(timespec="seconds"), unit, level, int(unaided)),
+            (datetime.now(UTC).isoformat(timespec="seconds"), unit, level, int(unaided)),
         )
 
 
