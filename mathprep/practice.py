@@ -3,10 +3,13 @@
 import re
 from fractions import Fraction
 
+from .inequalities import Inequality
+from .inequalities import solve as solve_inequality
 from .linear import Equation, solve
-from .inequalities import Inequality, solve as solve_inequality
-from .systems import System, solve as solve_system
-from .quadratics import Quadratic, solve as solve_quadratic
+from .quadratics import Quadratic
+from .quadratics import solve as solve_quadratic
+from .systems import System
+from .systems import solve as solve_system
 
 # A number: optional sign, then either a fraction with non-zero denominator,
 # a decimal, or an integer.  Used by all parsers.
@@ -25,40 +28,40 @@ _INEQUALITY = re.compile(
 # Match x and y values in any order, with various separators
 # Supports: "x = 3, y = 2", "y = 2, x = 3", "x=3 and y=2", "(3, 2)", etc.
 _SYSTEM = re.compile(
-    r"""
+    rf"""
     ^(?:
         # Format: x=..., y=... or y=..., x=... with various separators
         (?:
-            x\s*=\s*(?P<x1>{num})\s*[,;&]\s*
-            y\s*=\s*(?P<y1>{num})
+            x\s*=\s*(?P<x1>{_NUMBER})\s*[,;&]\s*
+            y\s*=\s*(?P<y1>{_NUMBER})
         |
-            y\s*=\s*(?P<y2>{num})\s*[,;&]\s*
-            x\s*=\s*(?P<x2>{num})
+            y\s*=\s*(?P<y2>{_NUMBER})\s*[,;&]\s*
+            x\s*=\s*(?P<x2>{_NUMBER})
         |
-            x\s*=\s*(?P<x3>{num})\s*(?:and|,|;)\s*
-            y\s*=\s*(?P<y3>{num})
+            x\s*=\s*(?P<x3>{_NUMBER})\s*(?:and|,|;)\s*
+            y\s*=\s*(?P<y3>{_NUMBER})
         |
-            y\s*=\s*(?P<y4>{num})\s*(?:and|,|;)\s*
-            x\s*=\s*(?P<x4>{num})
+            y\s*=\s*(?P<y4>{_NUMBER})\s*(?:and|,|;)\s*
+            x\s*=\s*(?P<x4>{_NUMBER})
         )
         |
         # Format: (x, y) or (x , y)
-        \(\s*(?P<x5>{num})\s*,\s*(?P<y5>{num})\s*\)
+        \(\s*(?P<x5>{_NUMBER})\s*,\s*(?P<y5>{_NUMBER})\s*\)
     )$
-    """.format(num=_NUMBER),
+    """,
     re.ASCII | re.IGNORECASE | re.VERBOSE,
 )
 
 # Quadratic: two solutions in any order, e.g. "x = -3 or x = -2", "-3, -2", "-3 and -2"
 _QUADRATIC = re.compile(
-    r"""
+    rf"""
     ^(?:
-        x\s*=\s*(?P<x1>{num})\s*(?:or|,|;|and)\s*
-        x\s*=\s*(?P<x2>{num})
+        x\s*=\s*(?P<x1>{_NUMBER})\s*(?:or|,|;|and)\s*
+        x\s*=\s*(?P<x2>{_NUMBER})
     |
-        (?P<n1>{num})\s*(?:,|;|and|or)\s*(?P<n2>{num})
+        (?P<n1>{_NUMBER})\s*(?:,|;|and|or)\s*(?P<n2>{_NUMBER})
     )$
-    """.format(num=_NUMBER),
+    """,
     re.ASCII | re.IGNORECASE | re.VERBOSE,
 )
 
@@ -77,7 +80,7 @@ def parse_inequality(text: str) -> tuple[str, Fraction]:
     match = _INEQUALITY.fullmatch(cleaned)
     if not match:
         raise ValueError("Type an inequality, such as x > 4 or x <= -3/2.")
-    
+
     sign_normalize = {"≤": "<=", "≥": ">="}
     if match.group(1) is not None:
         sign = sign_normalize.get(match.group(1), match.group(1))
@@ -88,7 +91,7 @@ def parse_inequality(text: str) -> tuple[str, Fraction]:
         # Reverse sign if number is on the left, e.g. "-4 < x" means "x > -4"
         reverse_map = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
         sign = reverse_map[raw_sign]
-        
+
     return sign, Fraction(number_str)
 
 
@@ -98,14 +101,14 @@ def parse_system(text: str) -> tuple[Fraction, Fraction]:
     match = _SYSTEM.fullmatch(cleaned)
     if not match:
         raise ValueError("Type an answer like x = 3, y = 2 or (3, 2).")
-    
+
     # Use named groups - exactly one of x1..x5 and y1..y5 will be non-None
     for i in range(1, 6):
         x_str = match.group(f"x{i}")
         if x_str is not None:
             y_str = match.group(f"y{i}")
             return Fraction(x_str), Fraction(y_str)
-    
+
     raise ValueError("Type an answer like x = 3, y = 2 or (3, 2).")
 
 
@@ -116,14 +119,14 @@ def parse_quadratic(text: str) -> tuple[Fraction, Fraction]:
     match = _QUADRATIC.fullmatch(cleaned)
     if not match:
         raise ValueError("There are two solutions. Type both, such as x = -3 or x = -2.")
-    
+
     if match.group("x1") is not None:
         n1 = Fraction(match.group("x1"))
         n2 = Fraction(match.group("x2"))
     else:
         n1 = Fraction(match.group("n1"))
         n2 = Fraction(match.group("n2"))
-    
+
     return (n1, n2) if n1 <= n2 else (n2, n1)
 
 

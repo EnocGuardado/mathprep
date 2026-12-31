@@ -2,7 +2,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from mathprep.systems import LEVELS, Line, System, Step, solve, new_problem
+from mathprep.systems import LEVELS, Line, System, new_problem, solve
 
 
 class LineStrTest(unittest.TestCase):

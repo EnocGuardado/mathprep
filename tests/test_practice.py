@@ -1,11 +1,11 @@
 import unittest
 from fractions import Fraction
 
-from mathprep.linear import Equation
 from mathprep.inequalities import Inequality
-from mathprep.systems import System, Line
+from mathprep.linear import Equation
+from mathprep.practice import Practice, parse_answer, parse_inequality, parse_quadratic, parse_system
 from mathprep.quadratics import Quadratic
-from mathprep.practice import Practice, parse_answer, parse_inequality, parse_system, parse_quadratic
+from mathprep.systems import Line, System
 
 
 class ParseAnswerTest(unittest.TestCase):
@@ -81,7 +81,10 @@ class PracticeTest(unittest.TestCase):
 
         self.assertEqual("Hint: Subtract 3 from both sides.", practice.next_help())
         self.assertFalse(practice.solution_shown)
-        self.assertEqual("That gives -2x < 8. Next: Divide both sides by -2, reversing the inequality sign.", practice.next_help())
+        self.assertEqual(
+            "That gives -2x < 8. Next: Divide both sides by -2, reversing the inequality sign.",
+            practice.next_help(),
+        )
         self.assertFalse(practice.solution_shown)
         self.assertEqual("That gives x > -4.", practice.next_help())
         self.assertTrue(practice.solution_shown)
@@ -138,9 +141,15 @@ class SystemPracticeTest(unittest.TestCase):
 
         self.assertEqual("Hint: Add the second equation to the first.", practice.next_help())
         self.assertFalse(practice.solution_shown)
-        self.assertEqual("That gives 6x = 18 and 4x - 3y = 6. Next: Divide the first equation by 6.", practice.next_help())
+        self.assertEqual(
+            "That gives 6x = 18 and 4x - 3y = 6. Next: Divide the first equation by 6.",
+            practice.next_help(),
+        )
         self.assertFalse(practice.solution_shown)
-        self.assertEqual("That gives x = 3 and 4x - 3y = 6. Next: Put x = 3 into the second equation and solve for y.", practice.next_help())
+        self.assertEqual(
+            "That gives x = 3 and 4x - 3y = 6. Next: Put x = 3 into the second equation and solve for y.",
+            practice.next_help(),
+        )
         self.assertFalse(practice.solution_shown)
         self.assertEqual("That gives x = 3 and y = 2.", practice.next_help())
         self.assertTrue(practice.solution_shown)

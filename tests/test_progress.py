@@ -5,7 +5,7 @@ import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest import mock
 
@@ -53,7 +53,7 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual("linear-equations", unit)
         self.assertEqual(1, level)
         self.assertEqual(1, unaided)
-        self.assertEqual(timezone.utc, datetime.fromisoformat(time).tzinfo)
+        self.assertEqual(UTC, datetime.fromisoformat(time).tzinfo)
 
     def test_the_database_is_read_from_the_environment_variable(self) -> None:
         progress.save("linear-equations", 1, True)

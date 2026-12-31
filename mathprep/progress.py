@@ -4,7 +4,7 @@ import os
 import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 _SCHEMA = (
     "CREATE TABLE IF NOT EXISTS progress ("
@@ -40,7 +40,7 @@ def save(unit: str, level: int, unaided: bool) -> None:
     with closing(_connect()) as connection, connection:
         connection.execute(
             "INSERT INTO progress (time, unit, level, unaided) VALUES (?, ?, ?, ?)",
-            (datetime.now(timezone.utc).isoformat(timespec="seconds"), unit, level, int(unaided)),
+            (datetime.now(UTC).isoformat(timespec="seconds"), unit, level, int(unaided)),
         )
 
 

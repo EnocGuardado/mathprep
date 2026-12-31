@@ -7,7 +7,7 @@ import random
 from dataclasses import dataclass
 from fractions import Fraction
 
-from .linear import Step, _remove, _side, _nonzero
+from .linear import Step, _nonzero, _remove, _side
 
 Number = int | Fraction
 

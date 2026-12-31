@@ -56,7 +56,7 @@ class NewProblemTest(unittest.TestCase):
                 self.assertEqual(left, right, f"level {level}: {problem}")
 
     def test_answers_are_small_whole_numbers(self):
-        for level, problem in self.problems():
+        for _level, problem in self.problems():
             x = Fraction(solve(problem)[-1].result.d)
             self.assertTrue(x.denominator == 1 and abs(x) <= 10, f"{problem} gives {x}")
 
