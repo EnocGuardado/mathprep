@@ -277,7 +277,7 @@ def solve_level3(func: Function, y: int) -> list[Step]:
 
     # Step 1: Explain what inverse means
     # f^{-1}(y) is the x for which f(x) = y
-    step1_instruction = f"Find f}{{^{-1}}}({y}) by solving f(x) = {y}."
+    step1_instruction = f"Find f^({-1})({y}) by solving f(x) = {y}."
     # Step 2: Set up the equation and show the solving process
     # f(x) = a*x + b = y
     # a*x = y - b
@@ -290,7 +290,8 @@ def solve_level3(func: Function, y: int) -> list[Step]:
 
     # Step 3: State the answer
     step3_instruction = "State the inverse function value."
-    step3_result = f"f}{{^{-1}}}({y}) = {answer}"
+    # Use plain text for the inverse notation
+    step3_result = f"f^({-1})({y}) = {answer}"
 
     return [
         Step[step1_instruction, equation_str],
