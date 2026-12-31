@@ -27,27 +27,27 @@ _INEQUALITY = re.compile(
 # Match x and y values in any order, with various separators
 # Supports: "x = 3, y = 2", "y = 2, x = 3", "x=3 and y=2", "(3, 2)", etc.
 _SYSTEM = re.compile(
-    r"""
+    rf"""
     ^(?:
         # Format: x=..., y=... or y=..., x=... with various separators
         (?:
-            x\s*=\s*(?P<x1>{num})\s*[,;&]\s*
-            y\s*=\s*(?P<y1>{num})
+            x\s*=\s*(?P<x1>{_NUMBER})\s*[,;&]\s*
+            y\s*=\s*(?P<y1>{_NUMBER})
         |
-            y\s*=\s*(?P<y2>{num})\s*[,;&]\s*
-            x\s*=\s*(?P<x2>{num})
+            y\s*=\s*(?P<y2>{_NUMBER})\s*[,;&]\s*
+            x\s*=\s*(?P<x2>{_NUMBER})
         |
-            x\s*=\s*(?P<x3>{num})\s*(?:and|,|;)\s*
-            y\s*=\s*(?P<y3>{num})
+            x\s*=\s*(?P<x3>{_NUMBER})\s*(?:and|,|;)\s*
+            y\s*=\s*(?P<y3>{_NUMBER})
         |
-            y\s*=\s*(?P<y4>{num})\s*(?:and|,|;)\s*
-            x\s*=\s*(?P<x4>{num})
+            y\s*=\s*(?P<y4>{_NUMBER})\s*(?:and|,|;)\s*
+            x\s*=\s*(?P<x4>{_NUMBER})
         )
         |
         # Format: (x, y) or (x , y)
-        \(\s*(?P<x5>{num})\s*,\s*(?P<y5>{num})\s*\)
+        \(\s*(?P<x5>{_NUMBER})\s*,\s*(?P<y5>{_NUMBER})\s*\)
     )$
-    """.format(num=_NUMBER),
+    """,
     re.ASCII | re.IGNORECASE | re.VERBOSE,
 )
 
