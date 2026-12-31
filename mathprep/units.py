@@ -15,7 +15,9 @@ from mathprep.systems import new_problem as new_system_problem
 
 if TYPE_CHECKING:
     from .linear import Equation
-    import random
+
+
+import random
 
 
 @dataclass(frozen=True)
