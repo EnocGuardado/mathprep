@@ -136,14 +136,14 @@ class SolveTest(unittest.TestCase):
         self.assertEqual("x = 0 or x = 3", steps[2].result)
 
     def test_level_2_basic(self):
-        # x^2 + 5x + 6 = 0
+        # x^2 + 5x + 6 = 0 -> roots -3, -2
         quad = Quadratic(1, 5, 6)
         steps = solve(quad)
 
         self.assertEqual(3, len(steps))
-        self.assertEqual("(x + 2)(x + 3) = 0", steps[0].result)
-        self.assertEqual("x + 2 = 0 or x + 3 = 0", steps[1].result)
-        self.assertEqual("x = -2 or x = -3", steps[2].result)
+        self.assertEqual("(x + 3)(x + 2) = 0", steps[0].result)
+        self.assertEqual("x + 3 = 0 or x + 2 = 0", steps[1].result)
+        self.assertEqual("x = -3 or x = -2", steps[2].result)
 
     def test_level_2_negative_roots(self):
         # x^2 - 5x + 6 = 0
