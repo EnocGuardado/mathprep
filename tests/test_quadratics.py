@@ -270,10 +270,7 @@ class NewProblemTest(unittest.TestCase):
                 quad = new_problem(level, rng)
                 steps = solve(quad)
 
-                # Check factored form equals original
-                # The factored form is in steps[0].result
-                factored = steps[0].result
-                # We can't easily parse it back, but we can check the factors multiply correctly
+                # The factors multiply back to the original equation
                 factors = quad.factor_pairs()
                 p1, q1 = factors[0]
                 p2, q2 = factors[1]
