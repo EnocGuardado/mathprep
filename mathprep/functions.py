@@ -112,7 +112,12 @@ def _inverse_linear(func: Function, y: int) -> int:
     return (y - func.b) // func.a
 
 
-Step = dict[str, str]
+@dataclass(frozen=True)
+class Step:
+    """One step in a solution, with an instruction and the result after it."""
+
+    instruction: str
+    result: str
 
 
 def solve_level1(func: Function, x: int) -> list[Step]:
