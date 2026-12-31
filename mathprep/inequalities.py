@@ -6,6 +6,7 @@ This module mirrors ``mathprep.linear`` but adds a relational sign.
 import random
 from dataclasses import dataclass
 from fractions import Fraction
+
 from .linear import Step, _nonzero, _remove, _side
 
 Number = int | Fraction
