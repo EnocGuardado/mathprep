@@ -194,8 +194,14 @@ class QuadraticPracticeTest(unittest.TestCase):
         self.assertTrue(practice.is_correct("-5 and 0"))
         self.assertTrue(practice.is_correct("0 and -5"))
         self.assertFalse(practice.is_correct("x = 5 or x = 0"))
-        self.assertFalse(practice.is_correct("-5"))
-        self.assertFalse(practice.is_correct("0"))
+        for text in ["-5", "0", "x = -5", "x = 0"]:
+            with self.subTest(text):
+                with self.assertRaises(ValueError) as cm:
+                    practice.is_correct(text)
+                self.assertEqual(
+                    "There are two solutions. Type both, such as x = -3 or x = -2.",
+                    str(cm.exception),
+                )
 
     def test_grades_quadratic_answer_level_2(self):
         # x^2 + 5x + 6 = 0 -> roots -3, -2
