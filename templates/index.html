@@ -18,8 +18,7 @@
     <p>
       {% for u in units %}
         {% if u.slug == unit %}<strong>{{ u.name }}</strong>{% else %}
-          <a href="/?unit={{ u.slug }}">{{ u.name }}</a>{% endif %}
-        {% if not loop.last %}, {% endif %}
+          <a href="/?unit={{ u.slug }}">{{ u.name }}</a>{% endif %}{{ ", " if not loop.last }}
       {% endfor %}
     </p>
 
