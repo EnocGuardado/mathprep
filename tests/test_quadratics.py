@@ -319,5 +319,42 @@ class FormatTest(unittest.TestCase):
         self.assertEqual("x^2 - x = 0", str(Quadratic(1, -1, 0)))
 
 
+class LessonExampleTest(unittest.TestCase):
+    """The worked examples in the lesson must match what the code produces."""
+
+    def test_level_1_example(self):
+        """Lesson example: x^2 + 5x = 0 -> x = -5, x = 0"""
+        quad = Quadratic(1, 5, 0)
+        steps = solve(quad)
+        self.assertEqual("Factor the quadratic.", steps[0].instruction)
+        self.assertEqual("x(x + 5) = 0", steps[0].result)
+        self.assertEqual("Set each factor equal to zero.", steps[1].instruction)
+        self.assertEqual("x = 0 or x + 5 = 0", steps[1].result)
+        self.assertEqual("Solve for x.", steps[2].instruction)
+        self.assertEqual("x = -5 or x = 0", steps[2].result)
+
+    def test_level_2_example(self):
+        """Lesson example: x^2 + 5x + 6 = 0 -> x = -3, x = -2"""
+        quad = Quadratic(1, 5, 6)
+        steps = solve(quad)
+        self.assertEqual("Factor the quadratic.", steps[0].instruction)
+        self.assertEqual("(x + 3)(x + 2) = 0", steps[0].result)
+        self.assertEqual("Set each factor equal to zero.", steps[1].instruction)
+        self.assertEqual("x + 3 = 0 or x + 2 = 0", steps[1].result)
+        self.assertEqual("Solve for x.", steps[2].instruction)
+        self.assertEqual("x = -3 or x = -2", steps[2].result)
+
+    def test_level_3_example(self):
+        """Lesson example: 2x^2 + 7x + 3 = 0 -> x = -3, x = -1/2"""
+        quad = Quadratic(2, 7, 3)
+        steps = solve(quad)
+        self.assertEqual("Factor the quadratic.", steps[0].instruction)
+        self.assertEqual("(x + 3)(2x + 1) = 0", steps[0].result)
+        self.assertEqual("Set each factor equal to zero.", steps[1].instruction)
+        self.assertEqual("x + 3 = 0 or 2x + 1 = 0", steps[1].result)
+        self.assertEqual("Solve for x.", steps[2].instruction)
+        self.assertEqual("x = -3 or x = -1/2", steps[2].result)
+
+
 if __name__ == "__main__":
     unittest.main()
