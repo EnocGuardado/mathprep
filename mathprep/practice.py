@@ -164,6 +164,21 @@ class Practice:
             expected_x = expected.first.c
             expected_y = expected.second.c
             return x == expected_x and y == expected_y
+        elif isinstance(self.problem, Quadratic):
+            try:
+                n1, n2 = parse_quadratic(text)
+            except ValueError:
+                # Check if they only gave one solution
+                try:
+                    parse_answer(text)
+                    raise ValueError("This equation has two solutions. Give both, such as x = -3 or x = -2.")
+                except ValueError:
+                    raise
+            expected = self._steps[-1].result
+            # expected.result is a string like "x = -3 or x = -2"
+            # We need to parse the roots from the quadratic
+            roots = self.problem.roots()
+            return n1 == roots[0] and n2 == roots[1]
         return parse_answer(text) == self._steps[-1].result.d
 
     def next_help(self) -> str:
