@@ -68,7 +68,7 @@ def _format_factor(a: int, b: int) -> str:
 def _format_factored(factors: list[tuple[int, int]]) -> str:
     """Write factored form as product of factors = 0."""
     factor_strs = [_format_factor(a, b) for a, b in factors]
-    return " ".join(factor_strs) + " = 0"
+    return "".join(factor_strs) + " = 0"
 
 
 @dataclass(frozen=True)
