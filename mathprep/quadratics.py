@@ -105,26 +105,31 @@ class Quadratic:
         # where p*r = a, q*s = c, p*s + q*r = b
         a, b, c = self.a, self.b, self.c
 
-        # Get all factor pairs of a and c
+        # Special case: c == 0 -> x(ax + b) = 0
+        if c == 0:
+            return [(1, 0), (a, b)]
+
+        # Get all factor pairs of a (including negative)
         a_factors = []
         for p in range(1, abs(a) + 1):
             if a % p == 0:
                 r = a // p
                 a_factors.append((p, r))
+                a_factors.append((-p, -r))
                 if p != r:
                     a_factors.append((r, p))
-        if a < 0:
-            a_factors = [(-p, -r) for p, r in a_factors]
+                    a_factors.append((-r, -p))
 
+        # Get all factor pairs of c (including both signs)
         c_factors = []
         for q in range(1, abs(c) + 1):
             if c % q == 0:
                 s = c // q
                 c_factors.append((q, s))
+                c_factors.append((-q, -s))
                 if q != s:
                     c_factors.append((s, q))
-        if c < 0:
-            c_factors = [(-q, -s) for q, s in c_factors]
+                    c_factors.append((-s, -q))
 
         for p, r in a_factors:
             for q, s in c_factors:
