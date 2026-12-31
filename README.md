@@ -86,7 +86,7 @@ The app targets the ACCUPLACER Advanced Algebra and Functions placement test. Un
 4. Geometry and trigonometry
 5. Calculus (not on the test, comes last)
 
-Generate original problems; never copy published test questions.
+**For all units:** generate original problems; never copy published test questions.
 
 ## How this app is built
 
