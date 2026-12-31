@@ -319,6 +319,25 @@ class WebTest(unittest.TestCase):
         # The markdown fenced code block should produce <pre><code> with preserved line breaks
         self.assertIn("<pre><code>", html)
 
+    def test_fenced_code_block_lines_are_preserved(self) -> None:
+        """The lines inside a fenced code block should not be jumbled into one line."""
+        html = self.client.get("/", params={"unit": "quadratics-by-factoring"}).text
+
+        # Find the first <pre><code> block and check its content has multiple lines
+        import re
+        pre_code_blocks = re.findall(r'<pre><code>(.*?)</code></pre>', html, re.DOTALL)
+        self.assertTrue(pre_code_blocks, "Should have at least one <pre><code> block")
+        
+        # The first code block contains the ac method example with multiple lines
+        first_block = pre_code_blocks[0]
+        # The lines should be separated (by newlines or <br> or just multiple lines)
+        # Check for multiple lines from the example
+        self.assertIn("2x^2 + 7x + 3 = 0", first_block)
+        self.assertIn("a = 2, b = 7, c = 3", first_block)
+        self.assertIn("a * c = 6", first_block)
+        # These should be on different lines, not concatenated
+        self.assertNotIn("2x^2 + 7x + 3 = 0a = 2, b = 7, c = 3", first_block)
+
 
 if __name__ == "__main__":
     unittest.main()
