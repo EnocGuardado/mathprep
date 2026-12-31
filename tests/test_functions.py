@@ -2,7 +2,8 @@
 
 import random
 import unittest
-from mathprep.functions import Function, LEVELS, new_problem, solve  # noqa: E402
+
+from mathprep.functions import Function, LEVELS, new_problem, solve
 
 
 class FunctionStrTest(unittest.TestCase):
