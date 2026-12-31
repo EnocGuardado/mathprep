@@ -15,7 +15,7 @@ _ANSWER = re.compile(r"(?:x\s*=\s*)?(" + _NUMBER + ")", re.ASCII | re.IGNORECASE
 
 _INEQUALITY = re.compile(
     r"(?:x\s*([<>]=?|[≤≥])\s*(" + _NUMBER + r"))|"
-    r"((" + _NUMBER + r")\s*([<>]=?|[≤≥])\s*x)",
+    r"(" + _NUMBER + r")\s*([<>]=?|[≤≥])\s*x)",
     re.ASCII | re.IGNORECASE,
 )
 
