@@ -15,6 +15,34 @@ _INEQUALITY = re.compile(
     re.ASCII | re.IGNORECASE,
 )
 
+# Match x and y values in any order, with various separators
+# Supports: "x = 3, y = 2", "y = 2, x = 3", "x=3 and y=2", "(3, 2)", etc.
+_SYSTEM = re.compile(
+    r"""
+    ^(?:
+        # Format: x=..., y=... or y=..., x=... with various separators
+        (?:
+            (?:x\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))\s*[,;&]\s*
+            (?:y\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))
+        |
+            (?:y\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))\s*[,;&]\s*
+            (?:x\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))
+        |
+            (?:x\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))\s+(?:and|;|,)\s+
+            (?:y\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))
+        |
+            (?:y\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))\s+(?:and|;|,)\s+
+            (?:x\s*=\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)))
+        )
+        |
+        # Format: (x, y) or (x , y)
+        \(\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+))\s*,\s*
+          ([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+))\s*\)
+    )$
+    """,
+    re.ASCII | re.IGNORECASE | re.VERBOSE,
+)
+
 
 def parse_answer(text: str) -> Fraction:
     """Read a whole number, decimal or fraction, with or without "x ="."""
