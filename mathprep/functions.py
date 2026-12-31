@@ -160,16 +160,6 @@ def _format_substituted_expression(func: Function, x: int) -> str:
     return " ".join(terms)
 
 
-def _evaluate_from_terms(terms_str: str, func: Function, x: int) -> int:
-    """Evaluate a substituted expression string by computing each term's value.
-
-    This is a helper that parses the terms and computes the numeric result.
-    """
-    # Compute each term's signed value by evaluating the substituted expression
-    # We can use the standard evaluation: func.a * x^2 + func.b * x + func.c
-    return _evaluate_quadratic(func, x)
-
-
 def solve_level1(func: Function, x: int) -> list[Step]:
     """Level 1: evaluate a quadratic function f(x) at x = x_val.
 
@@ -286,22 +276,16 @@ def solve_level3(func: Function, y: int) -> list[Step]:
     # x = (y - b) / a
     a, b = func.a, func.b
     # Format the equation without "+ -" or "- -" issues
-    # Write y - b properly: if b is negative, it becomes y + |b|
-    if b < 0:
-        equation_str = f"{a}x - {abs(b)} = {y}"  # y - (negative) = y + |b|, but we write y - abs(b)
-        # Actually, for f(x) = ax + b = y, if b is negative like -3, it's ax - 3 = y
-        # But our format should show the original form. Let's just use the raw values.
-        # Better: always show ax + b = y, but format b properly
-    else:
-        equation_str = f"{a}x + {b} = {y}"
+    # Always show ax + b = y format
+    equation_str = f"{a}x + {b} = {y}"
 
     # Solve: a*x = y - b
     # Format the solution step: need to handle the sign of b properly
-    # y - b: if b is negative, this is y + |b|, but we write it as y - b (which will show y - -3 => y + 3)
+    # y - b: if b is negative, this is y + |b|
+    # But we write it as y - b (which would show y - -3 => y + 3, which has "- -")
     # To avoid "- -", we format it as: if b < 0, show "y + abs(b)", else "y - b"
-    diff = y - b
     if b < 0:
-        # b is negative, so y - b = y + |b|
+        # b is negative, so y - b = y + |b|, write as y + abs(b)
         solve_str = f"x = ({y} + {abs(b)}) / {a} = {answer}"
     else:
         solve_str = f"x = ({y} - {b}) / {a} = {answer}"
