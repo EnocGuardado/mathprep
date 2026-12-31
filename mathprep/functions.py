@@ -222,10 +222,6 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     answer = _compose_linear_quadratic(f, g, x)
 
     # Step 1: Evaluate the inner function g(x_val)
-    # Build the expression for g(x_val) using the substitution helper
-    g_expr = _format_substituted_expression(g, x)
-
-    # Show the value: g(2) = 1 or g(-1) = 4
     # Format the value with brackets if negative
     g_value_str = str(g_val) if g_val >= 0 else f"({g_val})"
     # Format as "g(2) = 1" or "g(-1) = 4"
