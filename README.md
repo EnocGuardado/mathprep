@@ -14,7 +14,7 @@ python3 -m mathprep 2   # two steps
 python3 -m mathprep 3   # x on both sides
 ```
 
-Run the tests with `python3 -m unittest discover -t . -s tests`.
+Run the tests with `python3 -m unittest discover -t . -s tests`. To lint with Ruff, install it with `pip install ruff==0.17.8` and run `ruff check`.
 
 Run the web page:
 
