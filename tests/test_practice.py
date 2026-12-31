@@ -278,9 +278,15 @@ class QuadraticPracticeTest(unittest.TestCase):
         self.assertFalse(practice.solution_shown)
         self.assertEqual("That gives (x + 3)(x + 2) = 0. Next: Set each factor equal to zero.", practice.next_help())
         self.assertFalse(practice.solution_shown)
-        self.assertEqual("That gives x + 3 = 0 or x + 2 = 0. Next: Solve for x.", practice.next_help())
+        self.assertEqual(
+            "That gives x + 3 = 0 or x + 2 = 0. Next: Solve for x.",
+            practice.next_help(),
+        )
         self.assertFalse(practice.solution_shown)
-        self.assertEqual("That gives x = -3 or x = -2.", practice.next_help())
+        self.assertEqual(
+            "That gives x = -3 or x = -2.",
+            practice.next_help(),
+        )
         self.assertTrue(practice.solution_shown)
 
 
