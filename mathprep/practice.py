@@ -121,6 +121,12 @@ class Practice:
             sign, number = parse_inequality(text)
             expected = self._steps[-1].result
             return sign == expected.sign and number == expected.d
+        elif isinstance(self.problem, System):
+            x, y = parse_system(text)
+            expected = self._steps[-1].result
+            expected_x = expected.first.c
+            expected_y = expected.second.c
+            return x == expected_x and y == expected_y
         return parse_answer(text) == self._steps[-1].result.d
 
     def next_help(self) -> str:
