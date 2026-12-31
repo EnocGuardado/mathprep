@@ -2,6 +2,14 @@
 
 import random
 from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True)
+class Step:
+    """One step in a solution, with an instruction and the result after it."""
+    instruction: str
+    result: str
 
 
 @dataclass(frozen=True)
@@ -113,38 +121,13 @@ def _inverse_linear(func: Function, y: int) -> int:
     return (y - func.b) // func.a
 
 
-class Step(dict):
-    """One step in a solution, with an instruction and the result after it.
+def _substitute_expression(func: Function, x: int) -> str:
+    """Format the substituted expression for a function with x replaced by a value.
 
-    Behaves like a dict (for compatibility with tests that use ["result"])
-    and also has .instruction and .result attributes.
+    Every substituted number is put in brackets, even positive ones.
+    Example: f(x) = 2x^2 + 3x + 1 at x = 2 gives "2(2)^2 + 3(2) + 1".
     """
-
-    def __init__(self, instruction: str, result: str):
-        super().__init__(instruction=instruction, result=result)
-        self._instruction = instruction
-        self._result = result
-
-    @property
-    def instruction(self) -> str:
-        return self._instruction
-
-    @property
-    def result(self) -> str:
-        return self._result
-
-
-def solve_level1(func: Function, x: int) -> list[Step]:
-    """Level 1: evaluate a quadratic function f(x) at x = x_val.
-
-    The answer is always a whole number.
-    Substituted negative numbers are shown in brackets, e.g. 2(-2)^2 - 3(-2) + 1.
-    """
-    answer = _evaluate_quadratic(func, x)
-
-    # Build the substituted expression for step 1
-    # We need to handle the sign of x_val for brackets
-    x_str = f"({x})" if x < 0 else str(x)
+    x_str = f"({x})"  # always use brackets
 
     # x^2 term: func.a * x^2
     if func.a == 1:
@@ -154,19 +137,17 @@ def solve_level1(func: Function, x: int) -> list[Step]:
     else:
         x2_str = f"{func.a}{x_str}^2"
 
-    # x term: func.b * x
+    # Build all terms
     terms: list[str] = [x2_str]
+
+    # x term: func.b * x
     if func.b != 0:
         if func.b == 1:
-            x_b_str = f"+ {x_str}"
+            terms.append(f"+ {x_str}")
         elif func.b == -1:
-            if x > 0:
-                x_b_str = f"- {x_str}"
-            else:
-                x_b_str = f"+ {-func.b}{x_str}"
+            terms.append(f"- {x_str}")
         else:
-            x_b_str = f"{func.b}{x_str}"
-        terms.append(x_b_str)
+            terms.append(f"{func.b}{x_str}")
 
     # constant term
     if func.c != 0:
@@ -175,40 +156,81 @@ def solve_level1(func: Function, x: int) -> list[Step]:
         else:
             terms.append(f"- {abs(func.c)}")
 
-    substituted = " ".join(terms)
+    return " ".join(terms)
+
+
+def _evaluate_substituted(terms: list[str], func: Function, x: int) -> int:
+    """Evaluate the substituted expression by computing each term's signed value.
+
+    terms is the list of term strings from _substitute_expression (without the leading term's sign handling).
+    We compute the actual numeric value of each term.
+    """
+    # Compute each term's signed value
+    terms_val: list[int] = []
+    # x^2 term: func.a * x^2
+    x2_signed = func.a * x * x
+    terms_val.append(x2_signed)
+    # x term: func.b * x
+    if func.b != 0:
+        x_signed = func.b * x
+        terms_val.append(x_signed)
+    # constant term
+    if func.c != 0:
+        terms_val.append(func.c)
+
+    # Sum them
+    return sum(terms_val)
+
+
+def solve_level1(func: Function, x: int) -> list[Step]:
+    """Level 1: evaluate a quadratic function f(x) at x = x_val.
+
+    The answer is always a whole number.
+    Substituted negative numbers are shown in brackets, e.g. 2(-2)^2 - 3(-2) + 1.
+    """
+    answer = _evaluate_substituted(None, func, x)  # we'll use _substitute_expression separately
+
+    # Build the substituted expression using the helper
+    substituted = _substitute_expression(func, x)
+
+    # Evaluate the substituted expression to get the final answer
+    answer = _evaluate_substituted(None, func, x)
 
     # Step 2: evaluate powers and multiply
     # Compute each term's signed value
-    terms_val: list[str] = []
+    terms_val: list[int] = []
     x2_signed = func.a * x * x
-    terms_val.append(str(x2_signed))
+    terms_val.append(x2_signed)
     if func.b != 0:
         x_signed = func.b * x
-        terms_val.append(str(x_signed))
+        terms_val.append(x_signed)
     if func.c != 0:
-        terms_val.append(str(func.c))
+        terms_val.append(func.c)
 
     # Format as "8 + 6 + 1" or "8 - 6 + 1" etc.
     if len(terms_val) == 1:
-        step2_result = terms_val[0]
+        step2_result = str(terms_val[0])
     else:
         # Format: first term, then " + " or " - " for each subsequent term
-        result_parts: list[str] = [terms_val[0]]
+        result_parts: list[str] = [str(terms_val[0])]
         for v in terms_val[1:]:
-            if v.startswith("-"):
-                result_parts.append(f" - {v[1:]}")
+            if v < 0:
+                result_parts.append(f" - {abs(v)}")
             else:
                 result_parts.append(f" + {v}")
         step2_result = "".join(result_parts)
 
     # Step 3: add to get the final answer
-    step3_instruction = "Add to get the final answer."
-    step3_result = str(answer)
-
     return [
-        Step(instruction=f"Substitute x = {x} into the function.", result=substituted),
-        Step(instruction="Evaluate the powers and multiply.", result=step2_result),
-        Step(instruction=step3_instruction, result=step3_result),
+        Step(
+            instruction=f"Substitute x = {x} into the function.",
+            result=substituted,
+        ),
+        Step(
+            instruction="Evaluate the powers and multiply.",
+            result=step2_result,
+        ),
+        Step(instruction="Add to get the final answer.", result=str(answer)),
     ]
 
 
@@ -219,50 +241,28 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     """
     # Evaluate inner function g(x)
     g_val = _evaluate_quadratic(g, x)
+
     # Compose f(g(x))
     answer = _compose_linear_quadratic(f, g, x)
 
     # Step 1: Evaluate the inner function g(x_val)
-    # Build the expression for g(x_val)
-    x_str = f"({x})" if x < 0 else str(x)
+    # Build the expression for g(x_val) using the substitution helper
+    g_expr = _substitute_expression(g, x)
 
-    # g(x) = a*x^2 + b*x + c
-    terms_g: list[str] = []
-    # x^2 term
-    if g.a != 0:
-        if g.a == 1:
-            terms_g.append(f"{x_str}^2")
-        elif g.a == -1:
-            terms_g.append(f"-{x_str}^2")
-        else:
-            terms_g.append(f"{g.a}{x_str}^2")
-    # x term
-    if g.b != 0:
-        if g.b == 1:
-            terms_g.append(f"+ {x_str}")
-        elif g.b == -1:
-            if x > 0:
-                terms_g.append(f"- {x_str}")
-            else:
-                terms_g.append(f"+ {-g.b}{x_str}")
-        else:
-            terms_g.append(f"{g.b}{x_str}")
-    # constant term
-    if g.c != 0:
-        if g.c > 0:
-            terms_g.append(f"+ {g.c}")
-        else:
-            terms_g.append(f"- {abs(g.c)}")
-
-    g_expr = " ".join(terms_g)
+    # Also show the value: g(2) = 1
+    # Step 1 result should include the value
+    g_value_str = str(g_val) if g_val >= 0 else f"({g_val})"
+    step1_result = f"{g_expr} = {g_value_str}"
 
     # Step 2: Substitute the inner result into f(x)
     # f(inner) = p * inner + q
-    inner_str = str(g_val) if g_val >= 0 else f"({g_val})"
+    # inner_str: use brackets for the value
+    inner_str = g_value_str  # already has brackets if negative
+
     # f(x) = a*x + b, so f(inner) = a * inner + b
     f_terms: list[str] = []
     if f.a == 1:
-        f_terms.append(f"{inner_str}")
+        f_terms.append(inner_str)
     elif f.a == -1:
         f_terms.append(f"-{inner_str}")
     else:
@@ -276,13 +276,10 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     substituted_f = " ".join(f_terms)
 
     # Step 3: Evaluate to get the final answer
-    step3_instruction = "Evaluate to get the final answer."
-    step3_result = str(answer)
-
     return [
-        Step(instruction="Evaluate the inner function g(x).", result=g_expr),
+        Step(instruction="Evaluate the inner function g(x).", result=step1_result),
         Step(instruction="Substitute the result into f(x).", result=substituted_f),
-        Step(instruction=step3_instruction, result=step3_result),
+        Step(instruction="Evaluate to get the final answer.", result=str(answer)),
     ]
 
 
@@ -295,8 +292,8 @@ def solve_level3(func: Function, y: int) -> list[Step]:
     answer = _inverse_linear(func, y)
 
     # Step 1: Explain what inverse means
-    # f^{-1}(y) is the x for which f(x) = y
-    step1_instruction = f"Find f^({-1})({y}) by solving f(x) = {y}."
+    # f^{-1}(y) is the x for which f(x) = y (without parentheses around -1)
+    step1_instruction = f"Find f^{-1}({y}) by solving f(x) = {y}."
     # Step 2: Set up the equation and show the solving process
     # f(x) = a*x + b = y
     # a*x = y - b
@@ -308,9 +305,9 @@ def solve_level3(func: Function, y: int) -> list[Step]:
     solve_str = f"x = ({y} - {b}) / {a} = {answer}"
 
     # Step 3: State the answer
+    # Use plain text for the inverse notation: f^-1(7) not f^(-1)(7)
     step3_instruction = "State the inverse function value."
-    # Use plain text for the inverse notation
-    step3_result = f"f^({-1})({y}) = {answer}"
+    step3_result = f"f^-1({y}) = {answer}"
 
     return [
         Step(instruction=step1_instruction, result=equation_str),
@@ -321,22 +318,22 @@ def solve_level3(func: Function, y: int) -> list[Step]:
 
 # Module-level solve namespace: solve.Level1, solve.Level2, solve.Level3
 # This allows: from mathprep.functions import solve; solve.Level1(func, x)
-_solve_level1 = solve_level1
-_solve_level2 = solve_level2
-_solve_level3 = solve_level3
+_SOLVE_LEVEL1 = solve_level1
+_SOLVE_LEVEL2 = solve_level2
+_SOLVE_LEVEL3 = solve_level3
 
 
 class _SolveNamespace:
     """Namespace holding the solve functions per level."""
 
     def Level1(self, func: Function, x: int) -> list[Step]:
-        return _solve_level1(func, x)
+        return _SOLVE_LEVEL1(func, x)
 
     def Level2(self, f: Function, g: Function, x: int) -> list[Step]:
-        return _solve_level2(f, g, x)
+        return _SOLVE_LEVEL2(f, g, x)
 
     def Level3(self, func: Function, y: int) -> list[Step]:
-        return _solve_level3(func, y)
+        return _SOLVE_LEVEL3(func, y)
 
 
 solve = _SolveNamespace()
@@ -344,9 +341,14 @@ solve = _SolveNamespace()
 
 LEVELS: dict[int, str] = {
     1: "Evaluate a function: f(x) = 2x^2 - 3x + 1. Find f(-2).",
-    2: "Compose two functions: f(x) = 2x + 1, g(x) = x^2 - 3. Find f(g(2)).",
+    2: "Compose two functions: find f(g(2)) given f(x) = 2x + 1, g(x) = x^2 - 3.",
     3: "Use an inverse function: f(x) = 3x - 5. Find f^-1(7).",
 }
+
+
+def _nonzero(rng: random.Random, limit: int) -> int:
+    """Return a non-zero integer between -limit and limit (inclusive)."""
+    return rng.choice([-1, 1]) * rng.randint(1, limit)
 
 
 def new_problem(level: int, rng: random.Random) -> dict:
@@ -357,27 +359,20 @@ def new_problem(level: int, rng: random.Random) -> dict:
     """
     if level == 1:
         # Level 1: evaluate quadratic function at x_val
-        # Generate coefficients that produce a whole-number answer by hand
-        # f(x) = ax^2 + bx + c, choose small coefficients
         a = rng.choice([2, 3, 4, 5])
         b = rng.choice([-3, -2, -1, 1, 2, 3])
         c = rng.choice([1, 2, 3, 4, 5])
-        # Choose x_val that makes the answer reasonably small
         x_val = rng.choice([-2, -1, 1, 2])
-        # Verify the answer is a whole number (it always will be with integer inputs)
         func = Function("quadratic", a, b, c)
         return {"func": func, "x": x_val}
 
     elif level == 2:
         # Level 2: compose f(g(x)) where f is linear, g is quadratic
-        # f(x) = px + q, g(x) = rx^2 + sx + t
-        # Choose values so that f(g(x_val)) is a whole number (always true with integers)
         p = rng.choice([2, 3, 4, 5])
         q = rng.choice([-3, -2, -1, 1, 2, 3])
         r = rng.choice([1, 2, 3, 4])
         s = rng.choice([-2, -1, 1, 2])
         t = rng.choice([1, 2, 3])
-        # Choose x_val
         x_val = rng.choice([-2, -1, 1, 2])
         f = Function("linear", p, q)
         g = Function("quadratic", r, s, t)
@@ -385,11 +380,9 @@ def new_problem(level: int, rng: random.Random) -> dict:
 
     elif level == 3:
         # Level 3: find f^-1(y) for linear f(x) = ax + b
-        # Choose a, b such that (y - b) / a is a whole number
-        # and the function follows textbook style (no "1x", no "+ -5", no zero terms)
         a = rng.choice([2, 3, 4, 5])  # avoid a=1 to keep it interesting
         b = rng.choice([-4, -3, -2, -1, 1, 2, 3, 4])
-        # Choose y such that (y - b) is divisible by a
+        # Choose y such that (y - b) / a is a whole number
         # y = a * k + b for some whole number k (the answer)
         k = rng.choice([1, 2, 3, 4, 5, 6, 7])  # answer is k
         y = a * k + b
