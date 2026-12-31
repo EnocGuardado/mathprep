@@ -76,7 +76,10 @@ class PracticeTest(unittest.TestCase):
             practice.next_help(),
         )
         self.assertFalse(practice.solution_shown)
-        self.assertEqual("That gives x = 4.", practice.next_help())
+        self.assertEqual(
+            "That gives x = 4.",
+            practice.next_help(),
+        )
         self.assertTrue(practice.solution_shown)
 
     def test_inequality_help_reveals_one_step_at_a_time(self):
