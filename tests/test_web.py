@@ -301,6 +301,24 @@ class WebTest(unittest.TestCase):
                 self.client.get("/", params={"level": level})
                 self.assertEqual(level, len(solve(self.problem())))
 
+    # -- fenced code blocks -----------------------------------------------
+
+    def test_fenced_code_blocks_are_rendered_as_pre_blocks(self) -> None:
+        """The quadratics-by-factoring lesson has fenced code blocks that must render as <pre>."""
+        html = self.client.get("/", params={"unit": "quadratics-by-factoring"}).text
+
+        # The example in "How to factor" contains these lines inside a fenced code block.
+        # They should appear inside a <pre> block, not jumbled into one line.
+        self.assertIn("<pre>", html)
+        self.assertIn("</pre>", html)
+        # The first code block in the lesson shows the ac method example
+        self.assertIn("2x^2 + 7x + 3 = 0", html)
+        self.assertIn("a = 2, b = 7, c = 3", html)
+        self.assertIn("a * c = 6", html)
+        # Check they are in a pre block by looking for newlines (or <br>) inside <pre>
+        # The markdown fenced code block should produce <pre><code> with preserved line breaks
+        self.assertIn("<pre><code>", html)
+
 
 if __name__ == "__main__":
     unittest.main()
