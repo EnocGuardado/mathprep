@@ -256,23 +256,33 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
 
     # Step 3: Substitute the inner result into f(x)
     # f(x) = a*x + b, so f(inner) = a * inner + b
-    # Wrap inner value in parentheses: f(1) not f 1
-    inner_str = f"({g_value_str})"
+    # Format the step result as "f(1) = 2(1) + 1"
+    # The inner value is g_value_str, and we need to produce "f(1) = 2(1) + 1"
+    # f.a is the coefficient, g_value_str is the value (e.g., "1")
+    # We construct: f.a * g_value_str + f.b
+    # To get "f(1) = 2(1) + 1", we need to wrap the inner part
 
-    # f(x) = a*x + b, so f(inner) = a * inner + b
-    f_terms: list[str] = []
+    # Build the f expression: start with "f(" + inner + ")"
+    inner_part = g_value_str
+
+    # Construct the f term: if f.a is 2 and inner is "1", we want "2(1)"
+    # But if f.a is 1, we just want "(1)"
     if f.a == 1:
-        f_terms.append(inner_str)
+        f_term = f"( {inner_part} )"
     elif f.a == -1:
-        f_terms.append(f"-{inner_str}")
+        f_term = f"-( {inner_part} )"
     else:
-        f_terms.append(f"{f.a}{inner_str}")
+        f_term = f"{f.a}( {inner_part} )"
+
+    # Now add the constant term
+    f_terms: list[str] = [f_term]
     if f.b != 0:
         if f.b > 0:
             f_terms.append(f"+ {f.b}")
         else:
             f_terms.append(f"- {abs(f.b)}")
 
+    # Join to get "f(1) = 2(1) + 1"
     substituted_f = " ".join(f_terms)
 
     # Step 4: Evaluate to get the final answer
