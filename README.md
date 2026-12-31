@@ -6,7 +6,7 @@ A personal math tutor: short lessons, then practice with step-by-step review. **
 
 ## Try it
 
-Needs Python 3.11 or later.
+Needs Python 3.11 or later. The terminal version needs nothing else; the web page needs `requirements.txt`.
 
 ```bash
 python3 -m mathprep 1   # one step
