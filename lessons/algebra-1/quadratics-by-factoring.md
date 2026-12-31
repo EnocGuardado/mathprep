@@ -14,7 +14,31 @@ For `x^2 + bx + c = 0` (the leading number is 1), find two numbers that **multip
 If there is no constant term (`c = 0`), factor out `x`:
 `x^2 + 5x = 0` → `x(x + 5) = 0` → `x = -5` or `x = 0`.
 
-If the leading number is greater than 1, the same idea works but the factors have numbers on the `x` terms too.
+If the leading number is greater than 1, use the **ac method**. For `ax^2 + bx + c = 0`:
+
+1. Multiply `a` and `c`.
+2. Find two numbers that multiply to `a*c` and add to `b`.
+3. Split the middle term using those two numbers.
+4. Group and factor by grouping.
+
+**Example: `2x^2 + 7x + 3 = 0`**
+
+```
+2x^2 + 7x + 3 = 0
+a = 2, b = 7, c = 3
+a * c = 6
+```
+
+Find two numbers that multiply to 6 and add to 7: **1 and 6**.
+
+```
+2x^2 + 1x + 6x + 3 = 0    Split the middle term
+(2x^2 + 1x) + (6x + 3) = 0   Group
+x(2x + 1) + 3(2x + 1) = 0    Factor each group
+(2x + 1)(x + 3) = 0          Factor out the common binomial
+```
+
+This gives the same factors as the Level 3 example.
 
 ## Level 1: No constant term
 
