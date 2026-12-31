@@ -36,20 +36,20 @@ class FactorPairsTest(unittest.TestCase):
         self.assertEqual(factors, [(1, 0), (1, -3)])
 
     def test_level_2_examples(self):
-        # x^2 + 5x + 6 = 0 -> (x + 2)(x + 3) = 0
+        # x^2 + 5x + 6 = 0 -> roots -3, -2 -> (x + 3)(x + 2) = 0
         quad = Quadratic(1, 5, 6)
         factors = quad.factor_pairs()
-        self.assertEqual(factors, [(1, 2), (1, 3)])
+        self.assertEqual(factors, [(1, 3), (1, 2)])
 
-        # x^2 - 5x + 6 = 0 -> (x - 2)(x - 3) = 0
+        # x^2 - 5x + 6 = 0 -> roots 2, 3 -> (x - 2)(x - 3) = 0
         quad = Quadratic(1, -5, 6)
         factors = quad.factor_pairs()
         self.assertEqual(factors, [(1, -2), (1, -3)])
 
-        # x^2 - x - 6 = 0 -> (x - 3)(x + 2) = 0
+        # x^2 - x - 6 = 0 -> roots -2, 3 -> (x + 2)(x - 3) = 0
         quad = Quadratic(1, -1, -6)
         factors = quad.factor_pairs()
-        self.assertEqual(factors, [(1, -3), (1, 2)])
+        self.assertEqual(factors, [(1, 2), (1, -3)])
 
     def test_level_3_examples(self):
         # 2x^2 + 7x + 3 = 0 -> (2x + 1)(x + 3) = 0
