@@ -5,7 +5,7 @@ import unittest
 from fractions import Fraction
 from pathlib import Path
 
-from mathprep.quadratics import LEVELS, Quadratic, Step, solve, new_problem
+from mathprep.quadratics import LEVELS, Quadratic, new_problem, solve
 
 
 class QuadraticStrTest(unittest.TestCase):
