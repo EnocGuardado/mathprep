@@ -2,7 +2,7 @@
 
 A personal math tutor: short lessons, then practice with step-by-step review. Algebra 1, Algebra 2, Trigonometry, Precalculus and Calculus.
 
-**Status:** three units work in a terminal and on a web page, with saved progress: solving linear equations, linear inequalities, and systems of equations. The AI tutor and review scheduling come next.
+**Status:** one unit works in a terminal (linear equations) and three units work on a web page with saved progress: linear equations, linear inequalities, and systems of equations. The AI tutor and review scheduling come next.
 
 ## Try it
 
