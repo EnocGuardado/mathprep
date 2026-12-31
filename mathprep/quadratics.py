@@ -264,6 +264,12 @@ def new_problem(level: int, rng: random.Random) -> Quadratic:
             b = p * s + q * r
             c = q * s
 
+            # Avoid equations where all coefficients share a common factor > 1
+            # e.g., 2x^2 + 2x - 4 = 0 has common factor 2
+            from math import gcd
+            if gcd(gcd(abs(a), abs(b)), abs(c)) > 1:
+                continue
+
         quad = Quadratic(a, b, c)
 
         # Verify it has two distinct rational roots
