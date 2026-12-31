@@ -3,7 +3,7 @@
 import random
 import unittest
 
-from mathprep.functions import Function, LEVELS, new_problem, solve
+from mathprep.functions import LEVELS, Function, new_problem, solve
 
 
 class FunctionStrTest(unittest.TestCase):
