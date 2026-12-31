@@ -15,7 +15,7 @@ class ParseAnswerTest(unittest.TestCase):
                 self.assertEqual(Fraction(-3, 2), parse_answer(text))
 
     def test_rejects_what_is_not_a_number(self):
-        for text in ["", "x", "two", "3/0", "1e999999999", "2x"]:
+        for text in ["", "x", "two", "3/0", "1e99", "999999", "2x"]:
             with self.subTest(text), self.assertRaises(ValueError):
                 parse_answer(text)
 
