@@ -2,6 +2,7 @@
 
 import random
 from dataclasses import dataclass
+from typing import Callable
 
 
 @dataclass(frozen=True)
@@ -106,11 +107,7 @@ def _inverse_linear(func: Function, y: int) -> int:
     return (y - func.b) // func.a
 
 
-class Step:
-    """One step in a solution, with an instruction and the result after it."""
-
-    instruction: str
-    result: str
+Step = dict[str, str]
 
 
 def solve_level1(func: Function, x: int) -> list[Step]:
@@ -141,14 +138,10 @@ def solve_level1(func: Function, x: int) -> list[Step]:
         if func.b == 1:
             x_b_str = f"+ {x_str}"
         elif func.b == -1:
-            x_b_str = f"- {x_str}" if x > 0 else f"{-x_str}"
-            # Actually handle the sign carefully
             if x > 0:
                 x_b_str = f"- {x_str}"
             else:
-                # x is negative, e.g. -3 * -2 = 6, but we write the term
-                x_b_str = f"+ {-func.b}{x_str}"  # messy
-                # Let me simplify: just build the term with proper sign
+                x_b_str = f"+ {-func.b}{x_str}"
         else:
             x_b_str = f"{func.b}{x_str}"
         terms.append(x_b_str)
@@ -163,28 +156,7 @@ def solve_level1(func: Function, x: int) -> list[Step]:
     substituted = " ".join(terms)
 
     # Step 2: evaluate powers and multiply
-    # Compute each term's value
-    val_terms: list[str] = []
-    # x^2 term value
-    x2_val = func.a * x * x
-    val_terms.append(str(x2_val))
-    # x term value
-    if func.b != 0:
-        x_val_b = func.b * x
-        val_terms.append(str(x_val_b))
-    # constant term value
-    if func.c != 0:
-        val_terms.append(str(func.c))
-
-    # But we need to handle the signs properly for the display
-    # Let me rebuild: step 2 shows the numerically evaluated terms
-    # with their actual signs
-
-    # Actually, let me rethink. The step 2 result should show the expression
-    # after evaluating powers and multiplying, like "8 + 6 + 1" for the example.
-    # Let me compute the signed values.
-
-    # x^2 term signed value
+    # Compute each term's signed value
     terms_val: list[str] = []
     x2_signed = func.a * x * x
     terms_val.append(str(x2_signed))
@@ -195,12 +167,6 @@ def solve_level1(func: Function, x: int) -> list[Step]:
         terms_val.append(str(func.c))
 
     # Format as "8 + 6 + 1" or "8 - 6 + 1" etc.
-    # We need to handle the signs between terms
-    # The first term just shows its sign if negative, subsequent terms show + or -
-    # Actually, let me just join with " + " and let the signs in the numbers handle it
-    # But that gives "8 + -6 + 1" which is ugly.
-
-    # Let me format properly: first term as-is, subsequent terms with their sign
     if len(terms_val) == 1:
         step2_result = terms_val[0]
     else:
@@ -218,15 +184,9 @@ def solve_level1(func: Function, x: int) -> list[Step]:
     step3_result = str(answer)
 
     return [
-        Step(
-            instruction="Substitute x = {x} into the function.".format(x=x),
-            result=substituted,
-        ),
-        Step(
-            instruction="Evaluate the powers and multiply.",
-            result=step2_result,
-        ),
-        Step(instruction=step3_instruction, result=step3_result),
+        Step["Substitute x = {x} into the function.".format(x=x), substituted],
+        Step["Evaluate the powers and multiply.", step2_result],
+        Step[step3_instruction, step3_result],
     ]
 
 
@@ -259,7 +219,10 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
         if g.b == 1:
             terms_g.append(f"+ {x_str}")
         elif g.b == -1:
-            terms_g.append(f"- {x_str}" if x > 0 else f"+ {-g.b}{x_str}")
+            if x > 0:
+                terms_g.append(f"- {x_str}")
+            else:
+                terms_g.append(f"+ {-g.b}{x_str}")
         else:
             terms_g.append(f"{g.b}{x_str}")
     # constant term
@@ -295,15 +258,9 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     step3_result = str(answer)
 
     return [
-        Step(
-            instruction="Evaluate the inner function g(x).",
-            result=g_expr,
-        ),
-        Step(
-            instruction="Substitute the result into f(x).",
-            result=substituted_f,
-        ),
-        Step(instruction=step3_instruction, result=step3_result),
+        Step["Evaluate the inner function g(x).", g_expr],
+        Step["Substitute the result into f(x).", substituted_f],
+        Step[step3_instruction, step3_result],
     ]
 
 
@@ -316,9 +273,7 @@ def solve_level3(func: Function, y: int) -> list[Step]:
     answer = _inverse_linear(func, y)
 
     # Step 1: Explain what inverse means
-    step1_instruction = (
-        f"Find f^{{{-1}}}({y}) by solving f(x) = {y}."
-    )
+    step1_instruction = f"Find f}{{-1}}({y}) by solving f(x) = {y}."
     # Step 2: Set up the equation and show the solving process
     # f(x) = a*x + b = y
     # a*x = y - b
@@ -331,19 +286,28 @@ def solve_level3(func: Function, y: int) -> list[Step]:
 
     # Step 3: State the answer
     step3_instruction = "State the inverse function value."
-    step3_result = f"f^{{{-1}}}({y}) = {answer}"
+    step3_result = f"f}{{-1}}({y}) = {answer}"
 
     return [
-        Step(
-            instruction=step1_instruction,
-            result=equation_str,
-        ),
-        Step(
-            instruction="Solve for x.",
-            result=solve_str,
-        ),
-        Step(instruction=step3_instruction, result=step3_result),
+        Step[step1_instruction, equation_str],
+        Step["Solve for x.", solve_str],
+        Step[step3_instruction, step3_result],
     ]
+
+
+# Module-level solve namespace: solve.Level1, solve.Level2, solve.Level3
+solve: dict[int, Callable] = {
+    1: solve_level1,
+    2: solve_level2,
+    3: solve_level3,
+}
+
+
+LEVELS: dict[int, str] = {
+    1: "Evaluate a function: f(x) = 2x^2 - 3x + 1. Find f(-2).",
+    2: "Compose two functions: f(x) = 2x + 1, g(x) = x^2 - 3. Find f(g(2)).",
+    3: "Use an inverse function: f(x) = 3x - 5. Find f^-1(7).",
+}
 
 
 def new_problem(level: int, rng: random.Random) -> dict:
@@ -384,7 +348,7 @@ def new_problem(level: int, rng: random.Random) -> dict:
         # Level 3: find f^-1(y) for linear f(x) = ax + b
         # Choose a, b such that (y - b) / a is a whole number
         # and the function follows textbook style (no "1x", no "+ -5", no zero terms)
-        a = rng.choice([2, 3, 4, 5])  # avoid a=1 to keep it interesting, but actually a=1 is OK with formatting
+        a = rng.choice([2, 3, 4, 5])  # avoid a=1 to keep it interesting
         b = rng.choice([-4, -3, -2, -1, 1, 2, 3, 4])
         # Choose y such that (y - b) is divisible by a
         # y = a * k + b for some whole number k (the answer)
