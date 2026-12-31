@@ -228,7 +228,8 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     # Show the value: g(2) = 1 or g(-1) = 4
     # Format the value with brackets if negative
     g_value_str = str(g_val) if g_val >= 0 else f"({g_val})"
-    step1_result = f"{g_expr} = {g_value_str}"
+    # Format as "g(2) = 1" or "g(-1) = 4"
+    step1_result = f"g({x}) = {g_value_str}"
 
     # Step 2: Substitute the inner result into f(x)
     # f(inner) = p * inner + q
