@@ -158,20 +158,7 @@ class Practice:
             expected_y = expected.second.c
             return x == expected_x and y == expected_y
         elif isinstance(self.problem, Quadratic):
-            try:
-                n1, n2 = parse_quadratic(text)
-            except ValueError:
-                # Check if they gave a single valid number
-                try:
-                    parse_answer(text)
-                    # Valid number format but only one solution - wrong answer
-                    return False
-                except ValueError:
-                    # Not a valid number either - unreadable input
-                    raise
-            expected = self._steps[-1].result
-            # expected.result is a string like "x = -3 or x = -2"
-            # We need to parse the roots from the quadratic
+            n1, n2 = parse_quadratic(text)
             roots = self.problem.roots()
             return n1 == roots[0] and n2 == roots[1]
         return parse_answer(text) == self._steps[-1].result.d
