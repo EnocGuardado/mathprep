@@ -2,7 +2,6 @@
 
 import random
 from dataclasses import dataclass
-from typing import Any
 
 
 @dataclass(frozen=True)
@@ -121,13 +120,15 @@ def _inverse_linear(func: Function, y: int) -> int:
     return (y - func.b) // func.a
 
 
-def _substitute_expression(func: Function, x: int) -> str:
+def _format_substituted_expression(func: Function, x: int) -> str:
     """Format the substituted expression for a function with x replaced by a value.
 
     Every substituted number is put in brackets, even positive ones.
     Example: f(x) = 2x^2 + 3x + 1 at x = 2 gives "2(2)^2 + 3(2) + 1".
+    Example: f(x) = 2x^2 - 3x + 1 at x = -2 gives "2(-2)^2 - 3(-2) + 1".
     """
-    x_str = f"({x})"  # always use brackets
+    # Always use brackets around the substituted value
+    x_str = f"({x})"
 
     # x^2 term: func.a * x^2
     if func.a == 1:
@@ -159,27 +160,14 @@ def _substitute_expression(func: Function, x: int) -> str:
     return " ".join(terms)
 
 
-def _evaluate_substituted(terms: list[str], func: Function, x: int) -> int:
-    """Evaluate the substituted expression by computing each term's signed value.
+def _evaluate_from_terms(terms_str: str, func: Function, x: int) -> int:
+    """Evaluate a substituted expression string by computing each term's value.
 
-    terms is the list of term strings from _substitute_expression (without the leading term's sign handling).
-    We compute the actual numeric value of each term.
+    This is a helper that parses the terms and computes the numeric result.
     """
-    # Compute each term's signed value
-    terms_val: list[int] = []
-    # x^2 term: func.a * x^2
-    x2_signed = func.a * x * x
-    terms_val.append(x2_signed)
-    # x term: func.b * x
-    if func.b != 0:
-        x_signed = func.b * x
-        terms_val.append(x_signed)
-    # constant term
-    if func.c != 0:
-        terms_val.append(func.c)
-
-    # Sum them
-    return sum(terms_val)
+    # Compute each term's signed value by evaluating the substituted expression
+    # We can use the standard evaluation: func.a * x^2 + func.b * x + func.c
+    return _evaluate_quadratic(func, x)
 
 
 def solve_level1(func: Function, x: int) -> list[Step]:
@@ -188,13 +176,11 @@ def solve_level1(func: Function, x: int) -> list[Step]:
     The answer is always a whole number.
     Substituted negative numbers are shown in brackets, e.g. 2(-2)^2 - 3(-2) + 1.
     """
-    answer = _evaluate_substituted(None, func, x)  # we'll use _substitute_expression separately
-
     # Build the substituted expression using the helper
-    substituted = _substitute_expression(func, x)
+    substituted = _format_substituted_expression(func, x)
 
-    # Evaluate the substituted expression to get the final answer
-    answer = _evaluate_substituted(None, func, x)
+    # Evaluate to get the final answer
+    answer = _evaluate_quadratic(func, x)
 
     # Step 2: evaluate powers and multiply
     # Compute each term's signed value
@@ -247,17 +233,17 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
 
     # Step 1: Evaluate the inner function g(x_val)
     # Build the expression for g(x_val) using the substitution helper
-    g_expr = _substitute_expression(g, x)
+    g_expr = _format_substituted_expression(g, x)
 
-    # Also show the value: g(2) = 1
-    # Step 1 result should include the value
+    # Show the value: g(2) = 1 or g(-1) = 4
+    # Format the value with brackets if negative
     g_value_str = str(g_val) if g_val >= 0 else f"({g_val})"
     step1_result = f"{g_expr} = {g_value_str}"
 
     # Step 2: Substitute the inner result into f(x)
     # f(inner) = p * inner + q
-    # inner_str: use brackets for the value
-    inner_str = g_value_str  # already has brackets if negative
+    # inner_str: use the value with brackets if negative
+    inner_str = g_value_str
 
     # f(x) = a*x + b, so f(inner) = a * inner + b
     f_terms: list[str] = []
@@ -293,16 +279,32 @@ def solve_level3(func: Function, y: int) -> list[Step]:
 
     # Step 1: Explain what inverse means
     # f^{-1}(y) is the x for which f(x) = y (without parentheses around -1)
-    step1_instruction = f"Find f^{-1}({y}) by solving f(x) = {y}."
+    step1_instruction = f"Find f^-1({y}) by solving f(x) = {y}."
     # Step 2: Set up the equation and show the solving process
     # f(x) = a*x + b = y
     # a*x = y - b
     # x = (y - b) / a
     a, b = func.a, func.b
-    equation_str = f"{a}x + {b} = {y}"
+    # Format the equation without "+ -" or "- -" issues
+    # Write y - b properly: if b is negative, it becomes y + |b|
+    if b < 0:
+        equation_str = f"{a}x - {abs(b)} = {y}"  # y - (negative) = y + |b|, but we write y - abs(b)
+        # Actually, for f(x) = ax + b = y, if b is negative like -3, it's ax - 3 = y
+        # But our format should show the original form. Let's just use the raw values.
+        # Better: always show ax + b = y, but format b properly
+    else:
+        equation_str = f"{a}x + {b} = {y}"
+
     # Solve: a*x = y - b
-    # x = (y - b) / a
-    solve_str = f"x = ({y} - {b}) / {a} = {answer}"
+    # Format the solution step: need to handle the sign of b properly
+    # y - b: if b is negative, this is y + |b|, but we write it as y - b (which will show y - -3 => y + 3)
+    # To avoid "- -", we format it as: if b < 0, show "y + abs(b)", else "y - b"
+    diff = y - b
+    if b < 0:
+        # b is negative, so y - b = y + |b|
+        solve_str = f"x = ({y} + {abs(b)}) / {a} = {answer}"
+    else:
+        solve_str = f"x = ({y} - {b}) / {a} = {answer}"
 
     # Step 3: State the answer
     # Use plain text for the inverse notation: f^-1(7) not f^(-1)(7)
