@@ -323,20 +323,26 @@ class WebTest(unittest.TestCase):
         """The lines inside a fenced code block should not be jumbled into one line."""
         html = self.client.get("/", params={"unit": "quadratics-by-factoring"}).text
 
-        # Find the first <pre><code> block and check its content has multiple lines
+        # Find all <pre><code> blocks and check the one from the fenced code block in "How to factor"
         import re
         pre_code_blocks = re.findall(r'<pre><code>(.*?)</code></pre>', html, re.DOTALL)
         self.assertTrue(pre_code_blocks, "Should have at least one <pre><code> block")
         
-        # The first code block contains the ac method example with multiple lines
-        first_block = pre_code_blocks[0]
-        # The lines should be separated (by newlines or <br> or just multiple lines)
-        # Check for multiple lines from the example
-        self.assertIn("2x^2 + 7x + 3 = 0", first_block)
-        self.assertIn("a = 2, b = 7, c = 3", first_block)
-        self.assertIn("a * c = 6", first_block)
-        # These should be on different lines, not concatenated
-        self.assertNotIn("2x^2 + 7x + 3 = 0a = 2, b = 7, c = 3", first_block)
+        # The fenced code block in "How to factor" contains the ac method example
+        # It should have these lines preserved (not jumbled)
+        found_ac_example = False
+        for block in pre_code_blocks:
+            if "2x^2 + 7x + 3 = 0" in block and "a = 2, b = 7, c = 3" in block:
+                found_ac_example = True
+                # The lines should be on separate lines, not concatenated
+                self.assertIn("2x^2 + 7x + 3 = 0", block)
+                self.assertIn("a = 2, b = 7, c = 3", block)
+                self.assertIn("a * c = 6", block)
+                # These should be on different lines, not concatenated into one
+                self.assertNotIn("2x^2 + 7x + 3 = 0a = 2, b = 7, c = 3", block)
+                break
+        
+        self.assertTrue(found_ac_example, "Should find the fenced code block with the ac method example")
 
 
 if __name__ == "__main__":
