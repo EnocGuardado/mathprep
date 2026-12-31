@@ -50,4 +50,4 @@ Both equations are true, so the answer is right. You can always check yourself t
 
 ## How to type an answer
 
-Type `x = 3, y = 2` or `(3, 2)`. Order does not matter; `y = 2, x = 3` works too.
+Type `x = 3, y = 2` or `(3, 2)`. In the pair `(3, 2)` the first number is x, the second is y. With `x = ..., y = ...` the order does not matter; `y = 2, x = 3` works too.
