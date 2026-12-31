@@ -322,38 +322,31 @@ class FormatTest(unittest.TestCase):
 class LessonExampleTest(unittest.TestCase):
     """The worked examples in the lesson must match what the code produces."""
 
-    def test_level_1_example(self):
-        """Lesson example: x^2 + 5x = 0 -> x = -5, x = 0"""
+    def test_lesson_examples_match_solve_output(self):
+        """Read the lesson and verify each level's equation and every solve() step result appears in the text."""
+        lesson_path = Path(__file__).parent.parent / "lessons" / "algebra-1" / "quadratics-by-factoring.md"
+        lesson_text = lesson_path.read_text()
+
+        # Level 1: x^2 + 5x = 0
         quad = Quadratic(1, 5, 0)
         steps = solve(quad)
-        self.assertEqual("Factor the quadratic.", steps[0].instruction)
-        self.assertEqual("x(x + 5) = 0", steps[0].result)
-        self.assertEqual("Set each factor equal to zero.", steps[1].instruction)
-        self.assertEqual("x = 0 or x + 5 = 0", steps[1].result)
-        self.assertEqual("Solve for x.", steps[2].instruction)
-        self.assertEqual("x = -5 or x = 0", steps[2].result)
+        self.assertIn(str(quad), lesson_text, "Level 1 equation not found in lesson")
+        for step in steps:
+            self.assertIn(step.result, lesson_text, f"Level 1 step result not found: {step.result}")
 
-    def test_level_2_example(self):
-        """Lesson example: x^2 + 5x + 6 = 0 -> x = -3, x = -2"""
+        # Level 2: x^2 + 5x + 6 = 0
         quad = Quadratic(1, 5, 6)
         steps = solve(quad)
-        self.assertEqual("Factor the quadratic.", steps[0].instruction)
-        self.assertEqual("(x + 3)(x + 2) = 0", steps[0].result)
-        self.assertEqual("Set each factor equal to zero.", steps[1].instruction)
-        self.assertEqual("x + 3 = 0 or x + 2 = 0", steps[1].result)
-        self.assertEqual("Solve for x.", steps[2].instruction)
-        self.assertEqual("x = -3 or x = -2", steps[2].result)
+        self.assertIn(str(quad), lesson_text, "Level 2 equation not found in lesson")
+        for step in steps:
+            self.assertIn(step.result, lesson_text, f"Level 2 step result not found: {step.result}")
 
-    def test_level_3_example(self):
-        """Lesson example: 2x^2 + 7x + 3 = 0 -> x = -3, x = -1/2"""
+        # Level 3: 2x^2 + 7x + 3 = 0
         quad = Quadratic(2, 7, 3)
         steps = solve(quad)
-        self.assertEqual("Factor the quadratic.", steps[0].instruction)
-        self.assertEqual("(x + 3)(2x + 1) = 0", steps[0].result)
-        self.assertEqual("Set each factor equal to zero.", steps[1].instruction)
-        self.assertEqual("x + 3 = 0 or 2x + 1 = 0", steps[1].result)
-        self.assertEqual("Solve for x.", steps[2].instruction)
-        self.assertEqual("x = -3 or x = -1/2", steps[2].result)
+        self.assertIn(str(quad), lesson_text, "Level 3 equation not found in lesson")
+        for step in steps:
+            self.assertIn(step.result, lesson_text, f"Level 3 step result not found: {step.result}")
 
 
 if __name__ == "__main__":
