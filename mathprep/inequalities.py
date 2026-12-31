@@ -4,11 +4,10 @@ This module mirrors ``mathprep.linear`` but adds a relational sign.
 """
 
 from fractions import Fraction
-
 import random
 from dataclasses import dataclass
 
-from .linear import Step, _remove, _side, _nonzero
+from .linear import _nonzero, _remove, _side, Step
 
 Number = int | Fraction
 
