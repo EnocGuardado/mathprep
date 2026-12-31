@@ -61,8 +61,8 @@ class NewProblemTest(unittest.TestCase):
             self.assertTrue(x.denominator == 1 and abs(x) <= 10, f"{problem} gives {x}")
 
     def test_each_level_needs_one_more_step(self):
-        for _level, problem in self.problems():
-            self.assertEqual(_level, len(solve(problem)), str(problem))
+        for level, problem in self.problems():
+            self.assertEqual(level, len(solve(problem)), str(problem))
 
 
 if __name__ == "__main__":
