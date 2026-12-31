@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from mathprep import web
 from mathprep.inequalities import Inequality, solve as solve_inequality
+from mathprep.systems import System, solve as solve_system
 from mathprep.web import app
 
 _MESSAGES = re.compile(r'<p class="message">(.*?)</p>')
@@ -50,6 +51,12 @@ class WebUnitsTest(unittest.TestCase):
         result = steps[-1].result
         return f"x {result.sign} {result.d}"
 
+    def system_answer(self) -> str:
+        """The correct answer to the current system, computed by code."""
+        steps = solve_system(self.problem())
+        final = steps[-1].result
+        return f"x = {final.first.c}, y = {final.second.c}"
+
     # -- the first page ---------------------------------------------------
 
     def test_the_page_first_shows_linear_equations_with_a_link(self) -> None:
@@ -59,6 +66,8 @@ class WebUnitsTest(unittest.TestCase):
         self.assertIn('href="/?unit=linear-inequalities"', html)
         self.assertIn("Solving linear inequalities", html)
         self.assertNotIn("<h1>Solving linear inequalities</h1>", html)
+        self.assertIn('href="/?unit=systems-of-equations"', html)
+        self.assertIn("Solving systems of equations", html)
 
     # -- switching unit ---------------------------------------------------
 
@@ -68,6 +77,13 @@ class WebUnitsTest(unittest.TestCase):
         self.assertIn("<h1>Solving linear inequalities</h1>", html)
         self.assertIn("Answer (such as x > 4):", html)
         self.assertIsInstance(self.problem(), Inequality)
+
+    def test_systems_of_equations_shows_its_lesson_label_and_problem(self) -> None:
+        html = self.page(unit="systems-of-equations")
+
+        self.assertIn("<h1>Solving systems of equations</h1>", html)
+        self.assertIn("Answer (such as x = 3, y = 2):", html)
+        self.assertIsInstance(self.problem(), System)
 
     # -- checking an inequality answer ------------------------------------
 
@@ -96,6 +112,33 @@ class WebUnitsTest(unittest.TestCase):
             self.messages(html),
         )
 
+    # -- checking a system answer -----------------------------------------
+
+    def test_a_correct_system_answer_says_so_and_is_saved_under_its_unit(self) -> None:
+        self.client.get("/", params={"unit": "systems-of-equations"})
+        reply = self.system_answer()
+
+        self.client.post("/answer", data={"reply": reply}, follow_redirects=False)
+
+        html = self.page()
+        self.assertEqual(["Correct!"], self.messages(html))
+        self.assertEqual(
+            {1: web.progress.Score(1, 1)},
+            web.progress.score("systems-of-equations"),
+        )
+        self.assertEqual({}, web.progress.score("linear-equations"))
+
+    def test_typing_a_number_gets_the_system_message_and_no_hint(self) -> None:
+        self.client.get("/", params={"unit": "systems-of-equations"})
+
+        self.client.post("/answer", data={"reply": "4"}, follow_redirects=False)
+
+        html = self.page()
+        self.assertEqual(
+            ["Type an answer like x = 3, y = 2 or (3, 2)."],
+            self.messages(html),
+        )
+
     # -- the unit survives next and level ---------------------------------
 
     def test_after_next_the_unit_is_still_linear_inequalities(self) -> None:
@@ -112,6 +155,20 @@ class WebUnitsTest(unittest.TestCase):
 
         self.assertIn("<h1>Solving linear inequalities</h1>", html)
 
+    def test_after_next_the_unit_is_still_systems(self) -> None:
+        self.client.get("/", params={"unit": "systems-of-equations"})
+
+        self.client.post("/next", follow_redirects=False)
+
+        self.assertIn("<h1>Solving systems of equations</h1>", self.page())
+
+    def test_after_a_level_link_the_unit_is_still_systems(self) -> None:
+        self.client.get("/", params={"unit": "systems-of-equations"})
+
+        html = self.page(level=2)
+
+        self.assertIn("<h1>Solving systems of equations</h1>", html)
+
     # -- unknown unit, and choosing the current unit ----------------------
 
     def test_an_unknown_unit_changes_nothing(self) -> None:
@@ -122,6 +179,7 @@ class WebUnitsTest(unittest.TestCase):
 
         self.assertIn("<h1>Solving linear equations</h1>", html)
         self.assertNotIn("<h1>Solving linear inequalities</h1>", html)
+        self.assertNotIn("<h1>Solving systems of equations</h1>", html)
         self.assertIs(problem, self.problem())
         self.assertEqual(first, html)
 
@@ -130,6 +188,15 @@ class WebUnitsTest(unittest.TestCase):
         problem = self.problem()
 
         html = self.page(unit="linear-inequalities")
+
+        self.assertIs(problem, self.problem())
+        self.assertIn(str(problem), html)
+
+    def test_choosing_systems_keeps_the_problem(self) -> None:
+        self.client.get("/", params={"unit": "systems-of-equations"})
+        problem = self.problem()
+
+        html = self.page(unit="systems-of-equations")
 
         self.assertIs(problem, self.problem())
         self.assertIn(str(problem), html)
