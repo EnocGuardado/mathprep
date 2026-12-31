@@ -101,14 +101,14 @@ def parse_system(text: str) -> tuple[Fraction, Fraction]:
     match = _SYSTEM.fullmatch(cleaned)
     if not match:
         raise ValueError("Type an answer like x = 3, y = 2 or (3, 2).")
-    
+
     # Use named groups - exactly one of x1..x5 and y1..y5 will be non-None
     for i in range(1, 6):
         x_str = match.group(f"x{i}")
         if x_str is not None:
             y_str = match.group(f"y{i}")
             return Fraction(x_str), Fraction(y_str)
-    
+
     raise ValueError("Type an answer like x = 3, y = 2 or (3, 2).")
 
 
@@ -119,14 +119,14 @@ def parse_quadratic(text: str) -> tuple[Fraction, Fraction]:
     match = _QUADRATIC.fullmatch(cleaned)
     if not match:
         raise ValueError("There are two solutions. Type both, such as x = -3 or x = -2.")
-    
+
     if match.group("x1") is not None:
         n1 = Fraction(match.group("x1"))
         n2 = Fraction(match.group("x2"))
     else:
         n1 = Fraction(match.group("n1"))
         n2 = Fraction(match.group("n2"))
-    
+
     return (n1, n2) if n1 <= n2 else (n2, n1)
 
 
