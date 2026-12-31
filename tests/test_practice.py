@@ -106,7 +106,8 @@ class ParseSystemTest(unittest.TestCase):
                 self.assertEqual(expected, parse_system(text))
 
     def test_rejects_invalid_system_answers(self):
-        for text in ["", "x = 3", "y = 2", "x = 3 y = 2", "3, 2", "x=3,y", "(3)", "x=3,y=2,z=1"]:
+        for text in ["", "x = 3", "y = 2", "x = 3 y = 2", "3, 2", "x=3,y", "(3)",
+                     "x=3,y=2,z=1"]:
             with self.subTest(text), self.assertRaises(ValueError):
                 parse_system(text)
 
