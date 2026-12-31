@@ -13,8 +13,10 @@ _NUMBER = r"[+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)"
 
 _ANSWER = re.compile(r"(?:x\s*=\s*)?(" + _NUMBER + ")", re.ASCII | re.IGNORECASE)
 
+# Outer (?: ... ) wraps both alternatives; groups are:
+# 1: sign (x > n), 2: number (x > n), 3: number (n < x), 4: sign (n < x)
 _INEQUALITY = re.compile(
-    r"(?:x\s*([<>]=?|[≤≥])\s*(" + _NUMBER + r"))|"
+    r"(?:x\s*([<>]=?|[≤≥])\s*(" + _NUMBER + r")|"
     r"(" + _NUMBER + r")\s*([<>]=?|[≤≥])\s*x)",
     re.ASCII | re.IGNORECASE,
 )
