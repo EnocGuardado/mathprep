@@ -107,6 +107,7 @@ class Quadratic:
 
         # Special case: c == 0 -> x(ax + b) = 0
         if c == 0:
+            # Return x first, then (ax + b) - matches root order (0, -b/a)
             return [(1, 0), (a, b)]
 
         # Get all factor pairs of a (including negative)
@@ -131,11 +132,30 @@ class Quadratic:
                     c_factors.append((s, q))
                     c_factors.append((-s, -q))
 
+        # Collect all valid factorizations
+        valid = []
         for p, r in a_factors:
             for q, s in c_factors:
                 if p * s + q * r == b:
-                    return [(p, q), (r, s)]
-        raise ValueError("cannot factor with integer coefficients")
+                    valid.append([(p, q), (r, s)])
+
+        if not valid:
+            raise ValueError("cannot factor with integer coefficients")
+
+        # Sort factors for deterministic output:
+        # Primary: leading coefficient descending (larger first)
+        # Secondary: constant term ascending
+        def factor_key(f):
+            pa, pb = f
+            return (-abs(pa), pb)
+
+        # Sort each factorization's factors
+        for factors in valid:
+            factors.sort(key=factor_key)
+
+        # Sort factorizations lexicographically and pick first
+        valid.sort()
+        return valid[0]
 
 
 @dataclass(frozen=True)
