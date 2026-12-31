@@ -164,13 +164,13 @@ class SolveTest(unittest.TestCase):
         self.assertEqual("x = -2 or x = 3", steps[2].result)
 
     def test_level_3_basic(self):
-        # 2x^2 + 7x + 3 = 0 -> (2x + 1)(x + 3) = 0
+        # 2x^2 + 7x + 3 = 0 -> roots -3, -1/2
         quad = Quadratic(2, 7, 3)
         steps = solve(quad)
 
         self.assertEqual(3, len(steps))
-        self.assertEqual("(2x + 1)(x + 3) = 0", steps[0].result)
-        self.assertEqual("2x + 1 = 0 or x + 3 = 0", steps[1].result)
+        self.assertEqual("(x + 3)(2x + 1) = 0", steps[0].result)
+        self.assertEqual("x + 3 = 0 or 2x + 1 = 0", steps[1].result)
         self.assertEqual("x = -3 or x = -1/2", steps[2].result)
 
     def test_level_3_fraction_roots(self):
