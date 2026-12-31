@@ -5,8 +5,10 @@ from fractions import Fraction
 
 from .inequalities import Inequality, solve as solve_inequality
 from .linear import Equation, solve
-from .quadratics import Quadratic, solve as solve_quadratic
-from .systems import System, solve as solve_system
+from .quadratics import Quadratic
+from .quadratics import solve as solve_quadratic
+from .systems import System
+from .systems import solve as solve_system
 
 # A number: optional sign, then either a fraction with non-zero denominator,
 # a decimal, or an integer.  Used by all parsers.
