@@ -52,21 +52,20 @@ class FactorPairsTest(unittest.TestCase):
         self.assertEqual(factors, [(1, 2), (1, -3)])
 
     def test_level_3_examples(self):
-        # 2x^2 + 7x + 3 = 0 -> (2x + 1)(x + 3) = 0
+        # 2x^2 + 7x + 3 = 0 -> roots -3, -1/2 -> (x + 3)(2x + 1) = 0
         quad = Quadratic(2, 7, 3)
         factors = quad.factor_pairs()
-        self.assertEqual(factors, [(2, 1), (1, 3)])
+        self.assertEqual(factors, [(1, 3), (2, 1)])
 
-        # 3x^2 - 2x - 8 = 0 -> (3x + 4)(x - 2) = 0
+        # 3x^2 - 2x - 8 = 0 -> roots -4/3, 2 -> (3x + 4)(x - 2) = 0
         quad = Quadratic(3, -2, -8)
         factors = quad.factor_pairs()
         self.assertEqual(factors, [(3, 4), (1, -2)])
 
-        # 6x^2 + 5x - 6 = 0 -> (3x - 2)(2x + 3) = 0
+        # 6x^2 + 5x - 6 = 0 -> roots -3/2, 2/3 -> (2x + 3)(3x - 2) = 0
         quad = Quadratic(6, 5, -6)
         factors = quad.factor_pairs()
-        # Order may vary, check both possibilities
-        self.assertIn(factors, [[(3, -2), (2, 3)], [(2, 3), (3, -2)]])
+        self.assertEqual(factors, [(2, 3), (3, -2)])
 
     def test_cannot_factor_raises(self):
         # x^2 + x + 1 = 0 cannot be factored over integers
