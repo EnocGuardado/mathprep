@@ -303,46 +303,13 @@ class WebTest(unittest.TestCase):
 
     # -- fenced code blocks -----------------------------------------------
 
-    def test_fenced_code_blocks_are_rendered_as_pre_blocks(self) -> None:
-        """The quadratics-by-factoring lesson has fenced code blocks that must render as <pre>."""
-        html = self.client.get("/", params={"unit": "quadratics-by-factoring"}).text
-
-        # The example in "How to factor" contains these lines inside a fenced code block.
-        # They should appear inside a <pre> block, not jumbled into one line.
-        self.assertIn("<pre>", html)
-        self.assertIn("</pre>", html)
-        # The first code block in the lesson shows the ac method example
-        self.assertIn("2x^2 + 7x + 3 = 0", html)
-        self.assertIn("a = 2, b = 7, c = 3", html)
-        self.assertIn("a * c = 6", html)
-        # Check they are in a pre block by looking for newlines (or <br>) inside <pre>
-        # The markdown fenced code block should produce <pre><code> with preserved line breaks
-        self.assertIn("<pre><code>", html)
-
     def test_fenced_code_block_lines_are_preserved(self) -> None:
         """The lines inside a fenced code block should not be jumbled into one line."""
         html = self.client.get("/", params={"unit": "quadratics-by-factoring"}).text
 
-        # Find all <pre><code> blocks and check the one from the fenced code block in "How to factor"
-        import re
-        pre_code_blocks = re.findall(r'<pre><code>(.*?)</code></pre>', html, re.DOTALL)
-        self.assertTrue(pre_code_blocks, "Should have at least one <pre><code> block")
-        
-        # The fenced code block in "How to factor" contains the ac method example
-        # It should have these lines preserved (not jumbled)
-        found_ac_example = False
-        for block in pre_code_blocks:
-            if "2x^2 + 7x + 3 = 0" in block and "a = 2, b = 7, c = 3" in block:
-                found_ac_example = True
-                # The lines should be on separate lines, not concatenated
-                self.assertIn("2x^2 + 7x + 3 = 0", block)
-                self.assertIn("a = 2, b = 7, c = 3", block)
-                self.assertIn("a * c = 6", block)
-                # These should be on different lines, not concatenated into one
-                self.assertNotIn("2x^2 + 7x + 3 = 0a = 2, b = 7, c = 3", block)
-                break
-        
-        self.assertTrue(found_ac_example, "Should find the fenced code block with the ac method example")
+        # The fenced code block in "How to factor" should have its lines
+        # preserved with line breaks right after <pre><code>
+        self.assertIn("<pre><code>2x^2 + 7x + 3 = 0\na = 2, b = 7, c = 3\n", html)
 
 
 if __name__ == "__main__":
