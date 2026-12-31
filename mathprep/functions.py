@@ -249,14 +249,15 @@ def solve_level2(f: Function, g: Function, x: int) -> list[Step]:
     g_substituted = _format_substituted_expression(g, x)
     step1_result = f"g({x}) = {g_substituted}"
 
-    # Step 2: Evaluate the inner function result
+    # Step 2: Evaluate the inner function result (just the numeric value)
     # Format as "g(2) = 1"
     g_value_str = str(g_val) if g_val >= 0 else f"({g_val})"
     step2_result = f"g({x}) = {g_value_str}"
 
     # Step 3: Substitute the inner result into f(x)
     # f(x) = a*x + b, so f(inner) = a * inner + b
-    inner_str = g_value_str
+    # Wrap inner value in parentheses: f(1) not f 1
+    inner_str = f"({g_value_str})"
 
     # f(x) = a*x + b, so f(inner) = a * inner + b
     f_terms: list[str] = []
@@ -310,42 +311,23 @@ def solve_level3(func: Function, y: int) -> list[Step]:
         equation_str = f"{a}x + {b} = {y}"
 
     # Step 2: Show a*x = y - b
-    # If b is negative, y - b = y + |b|, write as y + abs(b)
-    # If b is positive, y - b = y - b
-    if b < 0:
-        # b is negative, so y - b = y + |b|
-        after_move_str = f"x = ({y} + {abs(b)}) / {a} = {answer}"
-        # But test expects two steps: first "3x = 12" then "x = 4"
-        # So we split: step 2 shows "3x = 12", step 3 shows "x = 4"
-        # Actually, looking at test: expected ["3x - 5 = 7", "3x = 12", "x = 4"]
-        # So step 2 result should be "3x = 12" and step 3 result should be "x = 4"
-        # Let me restructure:
-        solve_step2 = f"{a}x = {y} + {abs(b)} = {a * answer + b}"  # no this is wrong
-        # Actually: a*x = y - b, and b < 0 so y - b = y + |b|
-        # The test expects: "3x = 12" then "x = 4"
-        # So step 2: "3x = 12" which is a*x = y - b evaluated
-        # step 3: "x = 4" which is the final answer
-        # Let me just produce the two steps directly
-        step2_result = f"{a}x = {y - b}"  # y - (-5) = y + 5, but we write y - b
-        # Wait, if b = -5 and y = 7, then y - b = 7 - (-5) = 12, so "3x = 12"
-        step3_result = f"x = {answer}"
-    else:
-        # b >= 0: y - b is normal subtraction
-        step2_result = f"{a}x = {y - b}"
-        step3_result = f"x = {answer}"
+    # If b is negative, y - b = y + |b|, but we write "y - b" which evaluates correctly
+    # If b is positive, y - b is normal subtraction
+    # The test expects: "3x = 12" then "x = 4"
+    # So step 2 result is "3x = 12" i.e. a*x = y - b
+    step2_result = f"{a}x = {y - b}"
 
-    # Step 3: State the answer
-    # Use plain text for the inverse notation: f^-1(7) not f^(-1)(7)
+    # Step 3: State the answer - x = answer
+    step3_result = f"x = {answer}"
+
+    # Step 3 instruction
     step3_instruction = "State the inverse function value."
 
-    # Build the three steps
-    steps = [
+    return [
         Step(instruction=step1_instruction, result=equation_str),
         Step(instruction="Solve for x (add constant).", result=step2_result),
         Step(instruction=step3_instruction, result=step3_result),
     ]
-
-    return steps
 
 
 # Module-level solve namespace: solve.Level1, solve.Level2, solve.Level3
@@ -374,7 +356,7 @@ solve = _SolveNamespace()
 LEVELS: dict[int, str] = {
     1: "Evaluate a function",
     2: "Compose two functions",
-    # 3: "Use an inverse function",  # commented out - defined below
+    3: "Use an inverse function",
 }
 
 
