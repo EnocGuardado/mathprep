@@ -102,10 +102,12 @@ def parse_system(text: str) -> tuple[Fraction, Fraction]:
 class Practice:
     """One problem, and how much of its solution has been shown."""
 
-    def __init__(self, problem: Equation | Inequality) -> None:
+    def __init__(self, problem: Equation | Inequality | System) -> None:
         self.problem = problem
         if isinstance(problem, Inequality):
             self._steps = solve_inequality(problem)
+        elif isinstance(problem, System):
+            self._steps = solve_system(problem)
         else:
             self._steps = solve(problem)
         self._shown = 0
