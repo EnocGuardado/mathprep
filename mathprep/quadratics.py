@@ -3,9 +3,7 @@
 import random
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Union
-
-Number = int | Fraction
+from math import gcd
 
 
 def _format_quadratic(a: int, b: int, c: int) -> str:
@@ -266,7 +264,6 @@ def new_problem(level: int, rng: random.Random) -> Quadratic:
 
             # Avoid equations where all coefficients share a common factor > 1
             # e.g., 2x^2 + 2x - 4 = 0 has common factor 2
-            from math import gcd
             if gcd(gcd(abs(a), abs(b)), abs(c)) > 1:
                 continue
 

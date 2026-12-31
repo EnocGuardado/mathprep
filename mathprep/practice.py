@@ -6,6 +6,7 @@ from fractions import Fraction
 from .linear import Equation, solve
 from .inequalities import Inequality, solve as solve_inequality
 from .systems import System, solve as solve_system
+from .quadratics import Quadratic, solve as solve_quadratic
 
 # A number: optional sign, then either a fraction with non-zero denominator,
 # a decimal, or an integer.  Used by all parsers.
@@ -43,6 +44,19 @@ _SYSTEM = re.compile(
         |
         # Format: (x, y) or (x , y)
         \(\s*(?P<x5>{num})\s*,\s*(?P<y5>{num})\s*\)
+    )$
+    """.format(num=_NUMBER),
+    re.ASCII | re.IGNORECASE | re.VERBOSE,
+)
+
+# Quadratic: two solutions in any order, e.g. "x = -3 or x = -2", "-3, -2", "-3 and -2"
+_QUADRATIC = re.compile(
+    r"""
+    ^(?:
+        x\s*=\s*(?P<x1>{num})\s*(?:or|,|;|and)\s*
+        x\s*=\s*(?P<x2>{num})
+    |
+        (?P<n1>{num})\s*(?:,|;|and|or)\s*(?P<n2>{num})
     )$
     """.format(num=_NUMBER),
     re.ASCII | re.IGNORECASE | re.VERBOSE,
@@ -95,15 +109,35 @@ def parse_system(text: str) -> tuple[Fraction, Fraction]:
     raise ValueError("Type an answer like x = 3, y = 2 or (3, 2).")
 
 
+def parse_quadratic(text: str) -> tuple[Fraction, Fraction]:
+    """Read a quadratic answer like "x = -3 or x = -2", "-3, -2" or "-3 and -2",
+    returning a tuple of the two solutions in sorted order."""
+    cleaned = "".join(text.split()).replace("\u2212", "-")
+    match = _QUADRATIC.fullmatch(cleaned)
+    if not match:
+        raise ValueError("There are two solutions. Type both, such as x = -3 or x = -2.")
+    
+    if match.group("x1") is not None:
+        n1 = Fraction(match.group("x1"))
+        n2 = Fraction(match.group("x2"))
+    else:
+        n1 = Fraction(match.group("n1"))
+        n2 = Fraction(match.group("n2"))
+    
+    return (n1, n2) if n1 <= n2 else (n2, n1)
+
+
 class Practice:
     """One problem, and how much of its solution has been shown."""
 
-    def __init__(self, problem: Equation | Inequality | System) -> None:
+    def __init__(self, problem: Equation | Inequality | System | Quadratic) -> None:
         self.problem = problem
         if isinstance(problem, Inequality):
             self._steps = solve_inequality(problem)
         elif isinstance(problem, System):
             self._steps = solve_system(problem)
+        elif isinstance(problem, Quadratic):
+            self._steps = solve_quadratic(problem)
         else:
             self._steps = solve(problem)
         self._shown = 0
@@ -123,6 +157,10 @@ class Practice:
             expected_x = expected.first.c
             expected_y = expected.second.c
             return x == expected_x and y == expected_y
+        elif isinstance(self.problem, Quadratic):
+            n1, n2 = parse_quadratic(text)
+            roots = self.problem.roots()
+            return n1 == roots[0] and n2 == roots[1]
         return parse_answer(text) == self._steps[-1].result.d
 
     def next_help(self) -> str:

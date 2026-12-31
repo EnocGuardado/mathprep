@@ -4,7 +4,8 @@ from fractions import Fraction
 from mathprep.linear import Equation
 from mathprep.inequalities import Inequality
 from mathprep.systems import System, Line
-from mathprep.practice import Practice, parse_answer, parse_inequality, parse_system
+from mathprep.quadratics import Quadratic
+from mathprep.practice import Practice, parse_answer, parse_inequality, parse_system, parse_quadratic
 
 
 class ParseAnswerTest(unittest.TestCase):
@@ -142,6 +143,134 @@ class SystemPracticeTest(unittest.TestCase):
         self.assertEqual("That gives x = 3 and 4x - 3y = 6. Next: Put x = 3 into the second equation and solve for y.", practice.next_help())
         self.assertFalse(practice.solution_shown)
         self.assertEqual("That gives x = 3 and y = 2.", practice.next_help())
+        self.assertTrue(practice.solution_shown)
+
+
+class ParseQuadraticTest(unittest.TestCase):
+    def test_accepts_valid_quadratic_answers(self):
+        cases = [
+            ("x = -3 or x = -2", (Fraction(-3), Fraction(-2))),
+            ("x = -2 or x = -3", (Fraction(-3), Fraction(-2))),
+            ("x=-3,x=-2", (Fraction(-3), Fraction(-2))),
+            ("x = -3, x = -2", (Fraction(-3), Fraction(-2))),
+            ("x = -3; x = -2", (Fraction(-3), Fraction(-2))),
+            ("x = -3 and x = -2", (Fraction(-3), Fraction(-2))),
+            ("-3, -2", (Fraction(-3), Fraction(-2))),
+            ("-2, -3", (Fraction(-3), Fraction(-2))),
+            ("-3; -2", (Fraction(-3), Fraction(-2))),
+            ("-3 and -2", (Fraction(-3), Fraction(-2))),
+            ("-3 or -2", (Fraction(-3), Fraction(-2))),
+            ("x = 1/2 or x = -3", (Fraction(-3), Fraction(1, 2))),
+            ("x = -3 or x = 1/2", (Fraction(-3), Fraction(1, 2))),
+            ("-3, 1/2", (Fraction(-3), Fraction(1, 2))),
+            ("-3, -1/2", (Fraction(-3), Fraction(-1, 2))),
+            ("x = -3.0 or x = -2.0", (Fraction(-3), Fraction(-2))),
+            ("-3.0, -2.0", (Fraction(-3), Fraction(-2))),
+            ("x = 0 or x = 5", (Fraction(0), Fraction(5))),
+            ("0, 5", (Fraction(0), Fraction(5))),
+            ("x = -4/3 or x = 2", (Fraction(-4, 3), Fraction(2))),
+            ("-4/3, 2", (Fraction(-4, 3), Fraction(2))),
+        ]
+        for text, expected in cases:
+            with self.subTest(text):
+                self.assertEqual(expected, parse_quadratic(text))
+
+    def test_rejects_invalid_quadratic_answers(self):
+        for text in ["", "x = 3", "3", "x", "x = 3 y = 2", "x=3,y", "(3)", "x=3,y=2,z=1", "3/0", "two"]:
+            with self.subTest(text), self.assertRaises(ValueError):
+                parse_quadratic(text)
+
+
+class QuadraticPracticeTest(unittest.TestCase):
+    def test_grades_quadratic_answer_level_1(self):
+        # x^2 + 5x = 0 -> roots -5, 0
+        quad = Quadratic(1, 5, 0)
+        practice = Practice(quad)
+
+        self.assertTrue(practice.is_correct("x = -5 or x = 0"))
+        self.assertTrue(practice.is_correct("x = 0 or x = -5"))
+        self.assertTrue(practice.is_correct("-5, 0"))
+        self.assertTrue(practice.is_correct("0, -5"))
+        self.assertTrue(practice.is_correct("-5 and 0"))
+        self.assertTrue(practice.is_correct("0 and -5"))
+        self.assertFalse(practice.is_correct("x = 5 or x = 0"))
+        for text in ["-5", "0", "x = -5", "x = 0"]:
+            with self.subTest(text):
+                with self.assertRaises(ValueError) as cm:
+                    practice.is_correct(text)
+                self.assertEqual(
+                    "There are two solutions. Type both, such as x = -3 or x = -2.",
+                    str(cm.exception),
+                )
+
+    def test_grades_quadratic_answer_level_2(self):
+        # x^2 + 5x + 6 = 0 -> roots -3, -2
+        quad = Quadratic(1, 5, 6)
+        practice = Practice(quad)
+
+        self.assertTrue(practice.is_correct("x = -3 or x = -2"))
+        self.assertTrue(practice.is_correct("-3, -2"))
+        self.assertTrue(practice.is_correct("-2, -3"))
+        self.assertFalse(practice.is_correct("x = 3 or x = 2"))
+        for text in ["-3", "-2", "x = -3", "x = -2"]:
+            with self.subTest(text):
+                with self.assertRaises(ValueError) as cm:
+                    practice.is_correct(text)
+                self.assertEqual(
+                    "There are two solutions. Type both, such as x = -3 or x = -2.",
+                    str(cm.exception),
+                )
+
+    def test_grades_quadratic_answer_level_3(self):
+        # 2x^2 + 7x + 3 = 0 -> roots -3, -1/2
+        quad = Quadratic(2, 7, 3)
+        practice = Practice(quad)
+
+        self.assertTrue(practice.is_correct("x = -3 or x = -1/2"))
+        self.assertTrue(practice.is_correct("-3, -1/2"))
+        self.assertTrue(practice.is_correct("-1/2, -3"))
+        self.assertTrue(practice.is_correct("x = -1/2 or x = -3"))
+        self.assertFalse(practice.is_correct("x = 3 or x = 1/2"))
+        for text in ["-3", "-1/2", "x = -3", "x = -1/2"]:
+            with self.subTest(text):
+                with self.assertRaises(ValueError) as cm:
+                    practice.is_correct(text)
+                self.assertEqual(
+                    "There are two solutions. Type both, such as x = -3 or x = -2.",
+                    str(cm.exception),
+                )
+
+    def test_quadratic_is_correct_raises_valueerror_on_bad_input(self):
+        quad = Quadratic(1, 5, 6)
+        practice = Practice(quad)
+        for text in ["", "x", "two", "3/0"]:
+            with self.subTest(text):
+                with self.assertRaises(ValueError):
+                    practice.is_correct(text)
+
+    def test_quadratic_is_correct_raises_valueerror_for_single_solution(self):
+        quad = Quadratic(1, 5, 6)
+        practice = Practice(quad)
+        for text in ["-3", "-2", "x = -3", "x = -2"]:
+            with self.subTest(text):
+                with self.assertRaises(ValueError) as cm:
+                    practice.is_correct(text)
+                self.assertEqual(
+                    "There are two solutions. Type both, such as x = -3 or x = -2.",
+                    str(cm.exception),
+                )
+
+    def test_quadratic_help_reveals_one_step_at_a_time(self):
+        quad = Quadratic(1, 5, 6)
+        practice = Practice(quad)
+
+        self.assertEqual("Hint: Factor the quadratic.", practice.next_help())
+        self.assertFalse(practice.solution_shown)
+        self.assertEqual("That gives (x + 3)(x + 2) = 0. Next: Set each factor equal to zero.", practice.next_help())
+        self.assertFalse(practice.solution_shown)
+        self.assertEqual("That gives x + 3 = 0 or x + 2 = 0. Next: Solve for x.", practice.next_help())
+        self.assertFalse(practice.solution_shown)
+        self.assertEqual("That gives x = -3 or x = -2.", practice.next_help())
         self.assertTrue(practice.solution_shown)
 
 
