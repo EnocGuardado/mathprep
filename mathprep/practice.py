@@ -5,13 +5,47 @@ from fractions import Fraction
 
 from .linear import Equation, solve
 from .inequalities import Inequality, solve as solve_inequality
+from .systems import System, solve as solve_system
 
-_ANSWER = re.compile(r"(?:x=)?([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+))", re.ASCII | re.IGNORECASE)
+# A number: optional sign, then either a fraction with non-zero denominator,
+# a decimal, or an integer.  Used by all parsers.
+_NUMBER = r"[+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+)"
 
+_ANSWER = re.compile(r"(?:x\s*=\s*)?(" + _NUMBER + ")", re.ASCII | re.IGNORECASE)
+
+# Outer (?: ... ) wraps both alternatives; groups are:
+# 1: sign (x > n), 2: number (x > n), 3: number (n < x), 4: sign (n < x)
 _INEQUALITY = re.compile(
-    r"(?:x\s*([<>]=?|[≤≥])\s*([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+))|"
-    r"([+-]?(?:\d+/0*[1-9]\d*|\d+(?:\.\d+)?|\.\d+))\s*([<>]=?|[≤≥])\s*x)",
+    r"(?:x\s*([<>]=?|[≤≥])\s*(" + _NUMBER + r")|"
+    r"(" + _NUMBER + r")\s*([<>]=?|[≤≥])\s*x)",
     re.ASCII | re.IGNORECASE,
+)
+
+# Match x and y values in any order, with various separators
+# Supports: "x = 3, y = 2", "y = 2, x = 3", "x=3 and y=2", "(3, 2)", etc.
+_SYSTEM = re.compile(
+    r"""
+    ^(?:
+        # Format: x=..., y=... or y=..., x=... with various separators
+        (?:
+            x\s*=\s*(?P<x1>{num})\s*[,;&]\s*
+            y\s*=\s*(?P<y1>{num})
+        |
+            y\s*=\s*(?P<y2>{num})\s*[,;&]\s*
+            x\s*=\s*(?P<x2>{num})
+        |
+            x\s*=\s*(?P<x3>{num})\s*(?:and|,|;)\s*
+            y\s*=\s*(?P<y3>{num})
+        |
+            y\s*=\s*(?P<y4>{num})\s*(?:and|,|;)\s*
+            x\s*=\s*(?P<x4>{num})
+        )
+        |
+        # Format: (x, y) or (x , y)
+        \(\s*(?P<x5>{num})\s*,\s*(?P<y5>{num})\s*\)
+    )$
+    """.format(num=_NUMBER),
+    re.ASCII | re.IGNORECASE | re.VERBOSE,
 )
 
 
@@ -44,13 +78,32 @@ def parse_inequality(text: str) -> tuple[str, Fraction]:
     return sign, Fraction(number_str)
 
 
+def parse_system(text: str) -> tuple[Fraction, Fraction]:
+    """Read a system answer like "x = 3, y = 2" or "(3, 2)", returning (x, y)."""
+    cleaned = "".join(text.split()).replace("\u2212", "-")
+    match = _SYSTEM.fullmatch(cleaned)
+    if not match:
+        raise ValueError("Type an answer like x = 3, y = 2 or (3, 2).")
+    
+    # Use named groups - exactly one of x1..x5 and y1..y5 will be non-None
+    for i in range(1, 6):
+        x_str = match.group(f"x{i}")
+        if x_str is not None:
+            y_str = match.group(f"y{i}")
+            return Fraction(x_str), Fraction(y_str)
+    
+    raise ValueError("Type an answer like x = 3, y = 2 or (3, 2).")
+
+
 class Practice:
     """One problem, and how much of its solution has been shown."""
 
-    def __init__(self, problem: Equation | Inequality) -> None:
+    def __init__(self, problem: Equation | Inequality | System) -> None:
         self.problem = problem
         if isinstance(problem, Inequality):
             self._steps = solve_inequality(problem)
+        elif isinstance(problem, System):
+            self._steps = solve_system(problem)
         else:
             self._steps = solve(problem)
         self._shown = 0
@@ -64,6 +117,12 @@ class Practice:
             sign, number = parse_inequality(text)
             expected = self._steps[-1].result
             return sign == expected.sign and number == expected.d
+        elif isinstance(self.problem, System):
+            x, y = parse_system(text)
+            expected = self._steps[-1].result
+            expected_x = expected.first.c
+            expected_y = expected.second.c
+            return x == expected_x and y == expected_y
         return parse_answer(text) == self._steps[-1].result.d
 
     def next_help(self) -> str:
