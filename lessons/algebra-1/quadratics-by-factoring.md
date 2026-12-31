@@ -8,14 +8,11 @@ So from `(x + 2)(x + 3) = 0` you get `x + 2 = 0` or `x + 3 = 0`, giving the two 
 
 For `x^2 + bx + c = 0` (the leading number is 1), find two numbers that **multiply to c** and **add to b**.
 
-- `x^2 + 5x + 6 = 0` — numbers that multiply to 6 and add to 5 are 2 and 3.
-  Factors: `(x + 2)(x + 3) = 0`
-
 - `x^2 - x - 6 = 0` — numbers that multiply to -6 and add to -1 are 2 and -3.
   Factors: `(x + 2)(x - 3) = 0`
 
 If there is no constant term (`c = 0`), factor out `x`:
-`x^2 + 5x = 0` → `x(x + 5) = 0` → `x = 0` or `x = -5`.
+`x^2 + 5x = 0` → `x(x + 5) = 0` → `x = -5` or `x = 0`.
 
 If the leading number is greater than 1, the same idea works but the factors have numbers on the `x` terms too.
 
@@ -24,7 +21,7 @@ If the leading number is greater than 1, the same idea works but the factors hav
     x^2 + 5x = 0
     x(x + 5) = 0           Factor out x
     x = 0 or x + 5 = 0     Zero product property
-    x = 0 or x = -5        Solve each one
+    x = -5 or x = 0        Solve each one
 
 ## Level 2: Leading coefficient 1
 
