@@ -39,7 +39,7 @@ class SolveTest(unittest.TestCase):
     def test_multiply_first(self):
         sys = System(Line(2, 1, 7), Line(3, -2, 0))
         steps = solve(sys)
-        self.assertTrue(any("Multiply the first equation by" in s.instruction for s in steps))
+        self.assertEqual("Multiply the first equation by 2.", steps[0].instruction)
         self.assertEqual("x = 2 and y = 3", str(steps[-1].result))
 
     def test_no_unique_solution_raises(self):
