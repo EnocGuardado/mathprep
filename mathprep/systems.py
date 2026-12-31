@@ -95,8 +95,8 @@ def solve(system: System) -> list[Step]:
         first = Line(first.a * k, first.b * k, first.c * k)
         steps.append(Step(f"Multiply the first equation by {k}.", System(first, second)))
 
-    # STEP b: add or subtract to eliminate y based on original relationship
-    if orig_first_b == -orig_second_b:
+    # STEP b: add or subtract to eliminate y
+    if first.b == -second.b:
         instr = "Add the second equation to the first."
         first = Line(first.a + second.a, first.b + second.b, first.c + second.c)
     else:
