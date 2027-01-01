@@ -269,14 +269,19 @@ class RadicalBothSidesTest(unittest.TestCase):
         steps1 = solve(prob1)
         # x = -3 (false) checked before x = 2 (true)
         check_steps = [s for s in steps1 if s.instruction.startswith("Check x = ")]
-        self.assertEqual(-3, int(check_steps[0].instruction.split("=")[1].split(" ")[0].strip()))
-        self.assertEqual(2, int(check_steps[1].instruction.split("=")[1].split(" ")[0].strip()))
+        # Parse "Check x = -3 in the original equation."
+        false_sol1 = int(check_steps[0].instruction.split("x = ")[1].split(" ")[0])
+        true_sol1 = int(check_steps[1].instruction.split("x = ")[1].split(" ")[0])
+        self.assertEqual(-3, false_sol1)
+        self.assertEqual(2, true_sol1)
 
         prob2 = RadicalBothSides(10, -2)
         steps2 = solve(prob2)
         check_steps2 = [s for s in steps2 if s.instruction.startswith("Check x = ")]
-        self.assertEqual(-1, int(check_steps2[0].instruction.split("=")[1].split(" ")[0].strip()))
-        self.assertEqual(6, int(check_steps2[1].instruction.split("=")[1].split(" ")[0].strip()))
+        false_sol2 = int(check_steps2[0].instruction.split("x = ")[1].split(" ")[0])
+        true_sol2 = int(check_steps2[1].instruction.split("x = ")[1].split(" ")[0])
+        self.assertEqual(-1, false_sol2)
+        self.assertEqual(6, true_sol2)
 
 
 class NewProblemLevel3Test(unittest.TestCase):
