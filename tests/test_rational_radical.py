@@ -23,6 +23,14 @@ class RationalStrTest(unittest.TestCase):
         rat4 = Rational(-6, -3, 2)
         self.assertEqual("-6/(x - 3) = 2", str(rat4))
 
+    def test_b_zero_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            Rational(12, 0, 3)
+
+    def test_c_zero_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            Rational(12, 2, 0)
+
 
 class SolveRationalTest(unittest.TestCase):
     def test_example_1(self):
