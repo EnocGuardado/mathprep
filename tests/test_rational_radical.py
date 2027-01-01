@@ -26,12 +26,6 @@ class RationalStrTest(unittest.TestCase):
 
 class SolveRationalTest(unittest.TestCase):
     def test_example_1(self):
-        # Example 1: Rational(12, -1, 3)
-        # Question: 12/(x - 1) = 3
-        # Steps:
-        # - Multiply both sides by x - 1. -> 12 = 3(x - 1)
-        # - Divide both sides by 3. -> 4 = x - 1
-        # - Add 1 to both sides. -> x = 5
         rat = Rational(12, -1, 3)
         steps = solve(rat)
 
