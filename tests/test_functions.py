@@ -280,7 +280,7 @@ class NewProblemLevel3Test(unittest.TestCase):
 
             # Verify the solve steps produce the correct answer
             steps = solve(inv)
-            self.assertEqual(str(int(x)), steps[-1].result)
+            self.assertEqual(f"x = {int(x)}", steps[-1].result)
 
 
 if __name__ == "__main__":
