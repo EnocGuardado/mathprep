@@ -180,7 +180,6 @@ def solve(problem: Evaluation | Composition | Inverse) -> list[Step]:
             Step(f"Divide both sides by {b}.", f"x = {x}"),
         ]
 
-    # Evaluation
     return [
         Step(f"Substitute {problem.x} for x.", problem.substituted()),
         Step("Work out the powers and products.", problem.simplified()),
