@@ -31,30 +31,23 @@ class Rational:
 
 def solve(problem: Rational) -> list[Step]:
     """Solve a rational equation, returning the ordered steps."""
+    denom_str = str(Polynomial(0, 1, problem.b))
+
     # Step 1: Multiply both sides by (x + b)
-    if problem.b >= 0:
-        denom_str = f"x + {problem.b}"
-    else:
-        denom_str = f"x - {abs(problem.b)}"
     step1_instr = f"Multiply both sides by {denom_str}."
     step1_result = f"{problem.a} = {problem.c}({denom_str})"
 
     # Step 2: Divide both sides by c
     step2_instr = f"Divide both sides by {problem.c}."
-    # a/c could be negative
     div_result = problem.a // problem.c
     step2_result = f"{div_result} = {denom_str}"
 
     # Step 3: Add/subtract b to isolate x
     if problem.b > 0:
         step3_instr = f"Subtract {problem.b} from both sides."
-        step3_result = f"x = {div_result - problem.b}"
-    elif problem.b < 0:
-        step3_instr = f"Add {abs(problem.b)} to both sides."
-        step3_result = f"x = {div_result - problem.b}"
     else:
-        step3_instr = ""
-        step3_result = f"x = {div_result}"
+        step3_instr = f"Add {abs(problem.b)} to both sides."
+    step3_result = f"x = {problem.answer()}"
 
     return [
         Step(step1_instr, step1_result),
