@@ -4,6 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from mathprep.functions import LEVELS as FUNC_LEVELS
+from mathprep.functions import new_problem as new_function_problem
 from mathprep.inequalities import LEVELS as INEQ_LEVELS
 from mathprep.inequalities import new_problem as new_inequality_problem
 from mathprep.linear import LEVELS as EQ_LEVELS
@@ -16,7 +18,12 @@ from mathprep.systems import new_problem as new_system_problem
 if TYPE_CHECKING:
     import random
 
+    from .functions import Evaluation
     from .linear import Equation
+    from .quadratics import Quadratic
+    from .systems import System
+
+Problem = Equation | Evaluation | Quadratic | System
 
 
 @dataclass(frozen=True)
