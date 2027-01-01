@@ -3,7 +3,7 @@
 import random
 import unittest
 
-from mathprep.functions import Composition, Evaluation, Polynomial, new_problem, solve
+from mathprep.functions import Composition, Evaluation, Inverse, Polynomial, new_problem, solve
 
 
 class PolynomialStrTest(unittest.TestCase):
@@ -149,7 +149,7 @@ class CompositionStrTest(unittest.TestCase):
 
         comp2 = Composition(Polynomial(0, -1, 4), Polynomial(1, -5, 0), 3)
         self.assertEqual(
-            "f(x) = -x + 4, g(x) = x^2 - 5x. Find f(g(3)).",
+            "f(x) = -x + 4, g(x) = x^2 - 5x. Find f(g(3))..",
             str(comp2),
         )
 
@@ -212,6 +212,75 @@ class NewProblemLevel2Test(unittest.TestCase):
             # Verify the solve steps produce the correct answer
             steps = solve(comp)
             self.assertEqual(str(ans), steps[-1].result)
+
+
+class InverseStrTest(unittest.TestCase):
+    def test_str_representation(self):
+        # f(x) = 3x - 5. Find f^-1(7).
+        inv1 = Inverse(Polynomial(0, 3, -5), 7)
+        self.assertEqual("f(x) = 3x - 5. Find f^-1(7).", str(inv1))
+
+        # f(x) = -2x + 1. Find f^-1(9).
+        inv2 = Inverse(Polynomial(0, -2, 1), 9)
+        self.assertEqual("f(x) = -2x + 1. Find f^-1(9).", str(inv2))
+
+
+class SolveInverseTest(unittest.TestCase):
+    def test_f_3x_minus_5_inverse_7(self):
+        # f(x) = 3x - 5. Find f^-1(7).
+        inv = Inverse(Polynomial(0, 3, -5), 7)
+        steps = solve(inv)
+
+        expected = [
+            ("f^-1(7) is the x for which f(x) = 7. Write that equation.", "3x - 5 = 7"),
+            ("Add 5 to both sides.", "3x = 12"),
+            ("Divide both sides by 3.", "x = 4"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
+
+    def test_f_minus_2x_plus_1_inverse_9(self):
+        # f(x) = -2x + 1. Find f^-1(9).
+        inv = Inverse(Polynomial(0, -2, 1), 9)
+        steps = solve(inv)
+
+        expected = [
+            ("f^-1(9) is the x for which f(x) = 9. Write that equation.", "-2x + 1 = 9"),
+            ("Subtract 1 from both sides.", "-2x = 8"),
+            ("Divide both sides by -2.", "x = -4"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
+
+
+class NewProblemLevel3Test(unittest.TestCase):
+    def test_level_3_constraints_and_answer(self):
+        rng = random.Random(999)
+        for _ in range(200):
+            inv = new_problem(3, rng)
+
+            # f is linear (a=0)
+            self.assertEqual(inv.f.a, 0, "f should be linear (a=0)")
+            # number in front of x is not 0, 1 or -1
+            self.assertNotEqual(inv.f.b, 0, "b should not be 0")
+            self.assertNotEqual(abs(inv.f.b), 1, "b should not be 1 or -1")
+            # number after it is not 0
+            self.assertNotEqual(inv.f.c, 0, "c should not be 0")
+            # y is a whole number from -10 to 10
+            self.assertGreaterEqual(inv.y, -10)
+            self.assertLessEqual(inv.y, 10)
+
+            # The answer x must be a whole number from -10 to 10
+            # Compute x = (y - c) / b
+            x = (inv.y - inv.f.c) / inv.f.b
+            self.assertEqual(x, int(x), "x should be a whole number")
+            self.assertGreaterEqual(x, -10)
+            self.assertLessEqual(x, 10)
+
+            # Verify that f(x) = y
+            self.assertEqual(inv.f.b * x + inv.f.c, inv.y)
+
+            # Verify the solve steps produce the correct answer
+            steps = solve(inv)
+            self.assertEqual(str(int(x)), steps[-1].result)
 
 
 if __name__ == "__main__":
