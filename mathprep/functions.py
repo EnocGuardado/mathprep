@@ -107,9 +107,7 @@ class Composition:
     def answer(self) -> int:
         return self.f.evaluate(self.g.evaluate(self.x))
 
-    def answer_labeled(self) -> str:
-        y = self.inner_evaluated()
-        return f"f({y}) = {self.answer()}"
+    # Removed: answer_labeled - moved to solve
 
 
 @dataclass(frozen=True)
