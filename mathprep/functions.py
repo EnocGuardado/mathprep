@@ -128,7 +128,7 @@ def solve(problem: Evaluation | Composition) -> list[Step]:
             Step(f"Work out g({problem.x}).", f"g({problem.x}) = {problem.inner_evaluated()}"),
             Step(
                 f"Substitute {y} for x in f(x).",
-                problem.outer_substituted_labeled(),
+                f"f({y}) = {problem.outer_substituted()}",
             ),
             Step(f"Work out f({y}).", str(problem.answer())),
         ]
