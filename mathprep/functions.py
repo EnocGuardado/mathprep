@@ -48,6 +48,7 @@ def _format_evaluated(a: int, b: int, c: int, x: int) -> str:
 
 
 def _format_simplified(a: int, b: int, c: int, x: int) -> str:
+    """Write the simplified expression after evaluating powers, e.g., 8 + 6 + 1."""
     x2 = x * x
     return _format_terms([
         (a * x2, "{value}"),
