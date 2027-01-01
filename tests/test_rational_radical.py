@@ -3,7 +3,8 @@
 import random
 import unittest
 
-from mathprep.rational_radical import LEVELS, Radical, Rational, new_problem, solve
+from mathprep.rational_radical import LEVELS, Radical, RadicalBothSides, Rational, new_problem, solve
+from mathprep.quadratics import Quadratic
 
 
 class RationalStrTest(unittest.TestCase):
@@ -198,6 +199,125 @@ class NewProblemLevel2Test(unittest.TestCase):
             self.assertEqual(str(ans), steps[-1].result.split("=")[1].strip())
 
 
+class RadicalBothSidesTest(unittest.TestCase):
+    def test_example_1_question_and_steps(self):
+        # Example 1: sqrt(x + 7) = x + 1
+        prob = RadicalBothSides(7, 1)
+        self.assertEqual("sqrt(x + 7) = x + 1", str(prob))
+
+        steps = solve(prob)
+        expected = [
+            ("Square both sides.", "x + 7 = x^2 + 2x + 1"),
+            ("Move everything to one side.", "x^2 + x - 6 = 0"),
+            ("Factor the quadratic.", "(x + 3)(x - 2) = 0"),
+            ("Set each factor equal to zero.", "x + 3 = 0 or x - 2 = 0"),
+            ("Solve for x.", "x = -3 or x = 2"),
+            ("Check x = -3 in the original equation.", "sqrt(4) = 2, but -3 + 1 = -2, so x = -3 is not a solution"),
+            ("Check x = 2 in the original equation.", "sqrt(9) = 3 and 2 + 1 = 3, so x = 2"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
+
+        # Check answer is the true solution
+        self.assertEqual(2, prob.answer())
+
+    def test_example_2_question_and_steps(self):
+        # Example 2: sqrt(x + 10) = x - 2
+        prob = RadicalBothSides(10, -2)
+        self.assertEqual("sqrt(x + 10) = x - 2", str(prob))
+
+        steps = solve(prob)
+        expected = [
+            ("Square both sides.", "x + 10 = x^2 - 4x + 4"),
+            ("Move everything to one side.", "x^2 - 5x - 6 = 0"),
+            ("Factor the quadratic.", "(x + 1)(x - 6) = 0"),
+            ("Set each factor equal to zero.", "x + 1 = 0 or x - 6 = 0"),
+            ("Solve for x.", "x = -1 or x = 6"),
+            ("Check x = -1 in the original equation.", "sqrt(9) = 3, but -1 - 2 = -3, so x = -1 is not a solution"),
+            ("Check x = 6 in the original equation.", "sqrt(16) = 4 and 6 - 2 = 4, so x = 6"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
+
+        # Check answer is the true solution
+        self.assertEqual(6, prob.answer())
+
+    def test_b_zero_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            RadicalBothSides(0, 1)
+
+    def test_d_zero_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            RadicalBothSides(7, 0)
+
+    def test_both_true_raises_value_error(self):
+        # (1, 1) has two true solutions
+        with self.assertRaises(ValueError):
+            RadicalBothSides(1, 1)
+
+    def test_no_whole_number_solutions_raises_value_error(self):
+        # (2, 1) has no whole-number solutions
+        with self.assertRaises(ValueError):
+            RadicalBothSides(2, 1)
+
+    def test_no_solutions_raises_value_error(self):
+        # (-5, 1) has no solutions (discriminant negative)
+        with self.assertRaises(ValueError):
+            RadicalBothSides(-5, 1)
+
+    def test_false_solution_checked_first(self):
+        # The false solution should always be checked first
+        prob1 = RadicalBothSides(7, 1)
+        steps1 = solve(prob1)
+        # x = -3 (false) checked before x = 2 (true)
+        check_steps = [s for s in steps1 if s.instruction.startswith("Check x = ")]
+        self.assertEqual(-3, int(check_steps[0].instruction.split("=")[1].split(" ")[0].strip()))
+        self.assertEqual(2, int(check_steps[1].instruction.split("=")[1].split(" ")[0].strip()))
+
+        prob2 = RadicalBothSides(10, -2)
+        steps2 = solve(prob2)
+        check_steps2 = [s for s in steps2 if s.instruction.startswith("Check x = ")]
+        self.assertEqual(-1, int(check_steps2[0].instruction.split("=")[1].split(" ")[0].strip()))
+        self.assertEqual(6, int(check_steps2[1].instruction.split("=")[1].split(" ")[0].strip()))
+
+
+class NewProblemLevel3Test(unittest.TestCase):
+    def test_level_3_constraints_and_answer(self):
+        rng = random.Random(42)
+        for _ in range(200):
+            prob = new_problem(3, rng)
+
+            # Verify d is from -5 to 5 and not 0
+            self.assertGreaterEqual(prob.d, -5)
+            self.assertLessEqual(prob.d, 5)
+            self.assertNotEqual(prob.d, 0, "d should not be zero")
+
+            # Verify b is not 0
+            self.assertNotEqual(prob.b, 0, "b should not be zero")
+
+            # Verify the value of x + d at the answer is from 2 to 6
+            ans = prob.answer()
+            x_plus_d = ans + prob.d
+            self.assertGreaterEqual(x_plus_d, 2)
+            self.assertLessEqual(x_plus_d, 6)
+
+            # Verify the equation holds: sqrt(x + b) = x + d
+            # i.e., x + b = (x + d)^2 at the answer
+            self.assertEqual(ans + prob.b, (ans + prob.d) ** 2)
+
+            # Verify the true solution fits the original equation
+            self.assertEqual((ans + prob.b) ** 0.5, ans + prob.d)
+
+            # Verify the other solution of the quadratic does not fit
+            steps = solve(prob)
+            # Find the false solution from the check steps
+            check_steps = [s for s in steps if s.instruction.startswith("Check x = ")]
+            false_sol = int(check_steps[0].instruction.split("=")[1].split(" ")[0].strip())
+            # The false solution should make the equation false
+            self.assertNotEqual((false_sol + prob.b) ** 0.5, false_sol + prob.d)
+
+            # Verify the steps produce the correct answer
+            self.assertEqual(str(ans), steps[-1].result.split("=")[1].strip())
+
+
 class UnknownLevelTest(unittest.TestCase):
     def test_unknown_level_raises_value_error(self):
         rng = random.Random(42)
@@ -210,7 +330,7 @@ class UnknownLevelTest(unittest.TestCase):
 
 class LEVELSTest(unittest.TestCase):
     def test_levels_has_level_1_and_2(self):
-        self.assertEqual({1: "x in the denominator", 2: "x under a square root"}, LEVELS)
+        self.assertEqual({1: "x in the denominator", 2: "x under a square root", 3: "x on both sides of a square root"}, LEVELS)
 
 
 if __name__ == "__main__":
