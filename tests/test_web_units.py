@@ -10,6 +10,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from mathprep import web
+from mathprep.functions import Composition, Evaluation, Inverse
+from mathprep.functions import solve as solve_function
 from mathprep.inequalities import Inequality
 from mathprep.inequalities import solve as solve_inequality
 from mathprep.systems import System
