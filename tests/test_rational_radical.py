@@ -3,7 +3,7 @@
 import random
 import unittest
 
-from mathprep.rational_radical import Rational, new_problem, solve
+from mathprep.rational_radical import LEVELS, Rational, new_problem, solve
 
 
 class RationalStrTest(unittest.TestCase):
