@@ -183,12 +183,7 @@ def _nonzero(rng: random.Random, limit: int) -> int:
     return rng.choice([-1, 1]) * rng.randint(1, limit)
 
 
-def new_problem(level: int, rng: random.Random):
-    """Generate a random problem.
-
-    Level 1: evaluate a function f(x) at a given x.
-    Level 2: compose two functions f(g(x)) and evaluate.
-    """
+def new_problem(level: int, rng: random.Random) -> Evaluation | Composition:
     if level == 1:
         while True:
             a = _nonzero(rng, 5)
@@ -203,36 +198,28 @@ def new_problem(level: int, rng: random.Random):
                 return Evaluation(f, x)
 
     if level == 2:
-        # f is linear (0*x^2 + b*x + c), g has an x^2 term (a_g != 0)
-        # x is never 0, g(x) and answer are between -100 and 100
         while True:
-            # g has an x^2 term, so g.a != 0
-            ag = _nonzero(rng, 5)  # non-zero, will be x^2 term
+            ag = _nonzero(rng, 5)
             bg = rng.randint(-5, 5)
             cg = rng.randint(-5, 5)
-            # f is linear: f(x) = b_f * x + c_f  (a=0, no x^2 term)
-            bf = _nonzero(rng, 5)  # non-zero linear coefficient
+            bf = _nonzero(rng, 5)
             cff = rng.randint(-5, 5)
             x = _nonzero(rng, 5)
 
             g = Polynomial(ag, bg, cg)
-            f = Polynomial(0, bf, cff)  # linear: 0*x^2 + bf*x + cff
+            f = Polynomial(0, bf, cff)
 
-            # Evaluate g(x) first, then f(g(x))
             gx = g.evaluate(x)
             fgx = f.evaluate(gx)
 
-            # Check limits: g(x) and answer between -100 and 100
             if not (-100 <= gx <= 100):
                 continue
             if not (-100 <= fgx <= 100):
                 continue
 
-            # Ensure g has an x^2 term (ag != 0 already) and f is linear (a=0)
-            # Ensure x is never 0 (already)
-            # Ensure between -100 and 100 for g(x) and answer (checked above)
-
             return Composition(f, g, x)
+
+    raise ValueError(f"Unknown level: {level}")
 
 
 if __name__ == "__main__":
