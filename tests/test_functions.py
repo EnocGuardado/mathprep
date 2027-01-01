@@ -149,7 +149,7 @@ class CompositionStrTest(unittest.TestCase):
 
         comp2 = Composition(Polynomial(0, -1, 4), Polynomial(1, -5, 0), 3)
         self.assertEqual(
-            "f(x) = -x + 4, g(x) = x^2 - 5x. Find f(g(3))..",
+            "f(x) = -x + 4, g(x) = x^2 - 5x. Find f(g(3)).",
             str(comp2),
         )
 
