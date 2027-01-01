@@ -3,7 +3,7 @@
 import random
 import unittest
 
-from mathprep.rational_radical import LEVELS, Radical, Rational, new_problem, solve
+from mathprep.rational_radical import LEVELS, Radical, RadicalBothSides, Rational, new_problem, solve
 
 
 class RationalStrTest(unittest.TestCase):
@@ -198,6 +198,115 @@ class NewProblemLevel2Test(unittest.TestCase):
             self.assertEqual(str(ans), steps[-1].result.split("=")[1].strip())
 
 
+class RadicalBothSidesTest(unittest.TestCase):
+    def test_example_1_question_and_steps(self):
+        # Example 1: sqrt(x + 7) = x + 1
+        prob = RadicalBothSides(7, 1)
+        self.assertEqual("sqrt(x + 7) = x + 1", str(prob))
+
+        steps = solve(prob)
+        expected = [
+            ("Square both sides.", "x + 7 = x^2 + 2x + 1"),
+            ("Move everything to one side.", "x^2 + x - 6 = 0"),
+            ("Factor the quadratic.", "(x + 3)(x - 2) = 0"),
+            ("Set each factor equal to zero.", "x + 3 = 0 or x - 2 = 0"),
+            ("Solve for x.", "x = -3 or x = 2"),
+            ("Check x = -3 in the original equation.", "sqrt(4) = 2, but -3 + 1 = -2, so x = -3 is not a solution"),
+            ("Check x = 2 in the original equation.", "sqrt(9) = 3 and 2 + 1 = 3, so x = 2"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
+
+        # Check answer is the true solution
+        self.assertEqual(2, prob.answer())
+
+    def test_example_2_question_and_steps(self):
+        # Example 2: sqrt(x + 10) = x - 2
+        prob = RadicalBothSides(10, -2)
+        self.assertEqual("sqrt(x + 10) = x - 2", str(prob))
+
+        steps = solve(prob)
+        expected = [
+            ("Square both sides.", "x + 10 = x^2 - 4x + 4"),
+            ("Move everything to one side.", "x^2 - 5x - 6 = 0"),
+            ("Factor the quadratic.", "(x + 1)(x - 6) = 0"),
+            ("Set each factor equal to zero.", "x + 1 = 0 or x - 6 = 0"),
+            ("Solve for x.", "x = -1 or x = 6"),
+            ("Check x = -1 in the original equation.", "sqrt(9) = 3, but -1 - 2 = -3, so x = -1 is not a solution"),
+            ("Check x = 6 in the original equation.", "sqrt(16) = 4 and 6 - 2 = 4, so x = 6"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
+
+        # Check answer is the true solution
+        self.assertEqual(6, prob.answer())
+
+    def test_b_zero_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            RadicalBothSides(0, 1)
+
+    def test_d_zero_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            RadicalBothSides(7, 0)
+
+    def test_both_true_raises_value_error(self):
+        # (1, 1) has two true solutions
+        with self.assertRaises(ValueError):
+            RadicalBothSides(1, 1)
+
+    def test_no_whole_number_solutions_raises_value_error(self):
+        # (2, 1) has no whole-number solutions
+        with self.assertRaises(ValueError):
+            RadicalBothSides(2, 1)
+
+    def test_no_solutions_raises_value_error(self):
+        # (-5, 1) has no solutions (discriminant negative)
+        with self.assertRaises(ValueError):
+            RadicalBothSides(-5, 1)
+
+
+class NewProblemLevel3Test(unittest.TestCase):
+    def test_level_3_constraints_and_answer(self):
+        rng = random.Random(42)
+        for _ in range(200):
+            prob = new_problem(3, rng)
+
+            # Verify d is from -5 to 5 and not 0
+            self.assertGreaterEqual(prob.d, -5)
+            self.assertLessEqual(prob.d, 5)
+            self.assertNotEqual(prob.d, 0, "d should not be zero")
+
+            # Verify b is not 0
+            self.assertNotEqual(prob.b, 0, "b should not be zero")
+
+            # Verify the value of x + d at the answer is from 2 to 6
+            ans = prob.answer()
+            x_plus_d = ans + prob.d
+            self.assertGreaterEqual(x_plus_d, 2)
+            self.assertLessEqual(x_plus_d, 6)
+
+            # Verify the equation holds: sqrt(x + b) = x + d
+            # i.e., x + b = (x + d)^2 at the answer
+            self.assertEqual(ans + prob.b, (ans + prob.d) ** 2)
+
+            # Verify the true solution fits the original equation
+            # True if x + d >= 0 and (x + d)^2 = x + b
+            self.assertGreaterEqual(ans + prob.d, 0)
+            self.assertEqual((ans + prob.d) ** 2, ans + prob.b)
+
+            # Verify the other solution of the quadratic does not fit
+            false_sol, true_sol = prob.solutions()
+            self.assertEqual(true_sol, ans)
+            # False solution should have x + d < 0
+            self.assertLess(false_sol + prob.d, 0)
+            # But its square still equals x + b
+            self.assertEqual((false_sol + prob.d) ** 2, false_sol + prob.b)
+
+            # Verify the steps produce the correct answer (last step is check of true solution)
+            steps = solve(prob)
+            last_step = steps[-1].result
+            msg = f"Last step doesn't end with 'so x = {ans}': {last_step}"
+            self.assertTrue(last_step.endswith(f"so x = {ans}"), msg)
+
+
 class UnknownLevelTest(unittest.TestCase):
     def test_unknown_level_raises_value_error(self):
         rng = random.Random(42)
@@ -209,8 +318,11 @@ class UnknownLevelTest(unittest.TestCase):
 
 
 class LEVELSTest(unittest.TestCase):
-    def test_levels_has_level_1_and_2(self):
-        self.assertEqual({1: "x in the denominator", 2: "x under a square root"}, LEVELS)
+    def test_levels_has_all_levels(self):
+        self.assertEqual(
+            {1: "x in the denominator", 2: "x under a square root", 3: "x on both sides of a square root"},
+            LEVELS
+        )
 
 
 if __name__ == "__main__":

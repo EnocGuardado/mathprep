@@ -4,6 +4,8 @@ import random
 from dataclasses import dataclass
 
 from mathprep.functions import Polynomial, Step
+from mathprep.quadratics import Quadratic
+from mathprep.quadratics import solve as solve_quadratic
 
 
 @dataclass(frozen=True)
@@ -54,6 +56,55 @@ class Radical:
         return (self.c * self.c - self.b) // self.a
 
 
+@dataclass(frozen=True)
+class RadicalBothSides:
+    """Represent a radical equation sqrt(x + b) = x + d."""
+
+    b: int
+    d: int
+
+    def __post_init__(self):
+        if self.b == 0:
+            raise ValueError("b cannot be zero")
+        if self.d == 0:
+            raise ValueError("d cannot be zero")
+
+        try:
+            roots = self.quadratic().roots()
+        except ValueError as err:
+            raise ValueError("quadratic has no real roots") from err
+
+        if len(roots) != 2 or roots[0] == roots[1]:
+            raise ValueError("quadratic does not have two distinct roots")
+
+        if any(r.denominator != 1 for r in roots):
+            raise ValueError("not both solutions are whole numbers")
+
+        r1, r2 = roots[0].numerator, roots[1].numerator
+        if (r1 + self.d >= 0) == (r2 + self.d >= 0):
+            raise ValueError("must have exactly one true and one false whole-number solution")
+
+    def __str__(self) -> str:
+        return f"sqrt({Polynomial(0, 1, self.b)}) = {Polynomial(0, 1, self.d)}"
+
+    def quadratic(self) -> Quadratic:
+        """Return the quadratic equation x^2 + (2d - 1)x + (d^2 - b) = 0."""
+        return Quadratic(1, 2 * self.d - 1, self.d * self.d - self.b)
+
+    def solutions(self) -> tuple[int, int]:
+        """Return (false solution, true solution)."""
+        roots = self.quadratic().roots()
+        r1, r2 = roots[0].numerator, roots[1].numerator
+        if r1 + self.d >= 0:
+            return r2, r1
+        return r1, r2
+
+    def answer(self) -> int:
+        """Return the one true solution."""
+        _, true_sol = self.solutions()
+        return true_sol
+
+
 def _format_add_subtract(b: int) -> str:
     """Return the instruction for adding or subtracting b from both sides."""
     if b > 0:
@@ -62,43 +113,53 @@ def _format_add_subtract(b: int) -> str:
         return f"Add {abs(b)} to both sides."
 
 
-def solve(problem: Rational | Radical) -> list[Step]:
+def _format_x_plus_d(x: int, d: int) -> str:
+    """Format x + d properly, showing as subtraction if d is negative."""
+    if d > 0:
+        return f"{x} + {d}"
+    else:
+        return f"{x} - {abs(d)}"
+
+
+def solve(problem: Rational | Radical | RadicalBothSides) -> list[Step]:
     """Solve a rational or radical equation, returning the ordered steps."""
     if isinstance(problem, Rational):
-        denom_str = str(Polynomial(0, 1, problem.b))
+        return _solve_rational(problem)
+    if isinstance(problem, Radical):
+        return _solve_radical(problem)
+    return _solve_radical_both_sides(problem)
 
-        # Step 1: Multiply both sides by (x + b)
-        step1_instr = f"Multiply both sides by {denom_str}."
-        step1_result = f"{problem.a} = {problem.c}({denom_str})"
 
-        # Step 2: Divide both sides by c
-        step2_instr = f"Divide both sides by {problem.c}."
-        div_result = problem.a // problem.c
-        step2_result = f"{div_result} = {denom_str}"
+def _solve_rational(problem: Rational) -> list[Step]:
+    denom_str = str(Polynomial(0, 1, problem.b))
 
-        # Step 3: Add/subtract b to isolate x
-        step3_instr = _format_add_subtract(problem.b)
-        step3_result = f"x = {problem.answer()}"
+    step1_instr = f"Multiply both sides by {denom_str}."
+    step1_result = f"{problem.a} = {problem.c}({denom_str})"
 
-        return [
-            Step(step1_instr, step1_result),
-            Step(step2_instr, step2_result),
-            Step(step3_instr, step3_result),
-        ]
+    step2_instr = f"Divide both sides by {problem.c}."
+    div_result = problem.a // problem.c
+    step2_result = f"{div_result} = {denom_str}"
 
-    # Radical
+    step3_instr = _format_add_subtract(problem.b)
+    step3_result = f"x = {problem.answer()}"
+
+    return [
+        Step(step1_instr, step1_result),
+        Step(step2_instr, step2_result),
+        Step(step3_instr, step3_result),
+    ]
+
+
+def _solve_radical(problem: Radical) -> list[Step]:
     poly = Polynomial(0, problem.a, problem.b)
     c_squared = problem.c * problem.c
 
-    # Step 1: Square both sides
     step1_instr = "Square both sides."
     step1_result = f"{poly} = {c_squared}"
 
-    # Step 2: Add/subtract b
     step2_instr = _format_add_subtract(problem.b)
     step2_result = f"{problem.a}x = {c_squared - problem.b}"
 
-    # Step 3: Divide by a
     step3_instr = f"Divide both sides by {problem.a}."
     step3_result = f"x = {problem.answer()}"
 
@@ -106,6 +167,47 @@ def solve(problem: Rational | Radical) -> list[Step]:
         Step(step1_instr, step1_result),
         Step(step2_instr, step2_result),
         Step(step3_instr, step3_result),
+    ]
+
+
+def _solve_radical_both_sides(problem: RadicalBothSides) -> list[Step]:
+    left_poly = Polynomial(0, 1, problem.b)
+    right_poly = Polynomial(1, 2 * problem.d, problem.d * problem.d)
+    step1_instr = "Square both sides."
+    step1_result = f"{left_poly} = {right_poly}"
+
+    quad = problem.quadratic()
+    step2_instr = "Move everything to one side."
+    step2_result = str(quad)
+
+    quad_steps = solve_quadratic(quad)
+
+    false_sol, true_sol = problem.solutions()
+
+    false_rhs = false_sol + problem.d
+    false_lhs_val = abs(false_rhs)
+    false_lhs_inner = false_sol + problem.b
+    step6_instr = f"Check x = {false_sol} in the original equation."
+    step6_result = (
+        f"sqrt({false_lhs_inner}) = {false_lhs_val}, but {_format_x_plus_d(false_sol, problem.d)} = {false_rhs}, "
+        f"so x = {false_sol} is not a solution"
+    )
+
+    true_rhs = true_sol + problem.d
+    true_lhs_val = abs(true_rhs)
+    true_lhs_inner = true_sol + problem.b
+    step7_instr = f"Check x = {true_sol} in the original equation."
+    step7_result = (
+        f"sqrt({true_lhs_inner}) = {true_lhs_val} and "
+        f"{_format_x_plus_d(true_sol, problem.d)} = {true_rhs}, so x = {true_sol}"
+    )
+
+    return [
+        Step(step1_instr, step1_result),
+        Step(step2_instr, step2_result),
+        *quad_steps,
+        Step(step6_instr, step6_result),
+        Step(step7_instr, step7_result),
     ]
 
 
@@ -123,10 +225,11 @@ def _nonzero_not_one(rng: random.Random, limit: int) -> int:
 LEVELS = {
     1: "x in the denominator",
     2: "x under a square root",
+    3: "x on both sides of a square root",
 }
 
 
-def new_problem(level: int, rng: random.Random) -> Rational | Radical:
+def new_problem(level: int, rng: random.Random) -> Rational | Radical | RadicalBothSides:
     """Generate a random rational or radical equation problem.
 
     Level 1: a/(x + b) = c with one whole number as the answer.
@@ -142,6 +245,13 @@ def new_problem(level: int, rng: random.Random) -> Rational | Radical:
     - c from 1 to 9
     - Compute b = c^2 - a*x
     - b must be from -20 to 20 and not 0
+
+    Level 3: sqrt(x + b) = x + d with one whole number as the answer.
+    - Choose d from -5 to 5, not 0
+    - Choose true solution value (x + d) from 2 to 6
+    - Then x = (x + d) - d
+    - Compute b = (x + d)^2 - x
+    - b must not be 0
     """
     if level == 1:
         while True:
@@ -169,5 +279,17 @@ def new_problem(level: int, rng: random.Random) -> Rational | Radical:
                 continue
 
             return Radical(a, b, c)
+
+    if level == 3:
+        while True:
+            d = _nonzero(rng, 5)
+            x_plus_d = rng.randint(2, 6)
+            x = x_plus_d - d
+            b = x_plus_d * x_plus_d - x
+
+            if b == 0:
+                continue
+
+            return RadicalBothSides(b, d)
 
     raise ValueError(f"Unknown level: {level}")
