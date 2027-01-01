@@ -246,15 +246,11 @@ def new_problem(level: int, rng: random.Random) -> Evaluation | Composition | In
             return Composition(f, g, x)
 
     if level == 3:
-        # Choose answer x first, whole number from -10 to 10
         x = rng.randint(-10, 10)
-        # b is not 0, 1, or -1
         b = rng.choice([i for i in range(-5, 6) if i not in (0, 1, -1)])
-        # c is not 0
         c = rng.choice([i for i in range(-5, 6) if i != 0])
 
         f = Polynomial(0, b, c)
-        # y = f(x) = b*x + c
         y = f.evaluate(x)
 
         return Inverse(f, y)
