@@ -229,7 +229,6 @@ def new_problem(level: int, rng: random.Random):
 
 if __name__ == "__main__":
     import random
-    import unittest
     # Quick smoke test
     rng = random.Random(0)
     p1 = new_problem(1, rng)
