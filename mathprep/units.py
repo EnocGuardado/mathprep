@@ -65,4 +65,11 @@ UNITS = [
         new_problem=new_quadratic_problem,
         answer_label="Answer (such as x = -3 or x = -2):",
     ),
+    Unit(
+        slug="functions",
+        name="Functions",
+        levels=FUNC_LEVELS,
+        new_problem=new_function_problem,
+        answer_label="Answer (such as 15):",
+    ),
 ]
