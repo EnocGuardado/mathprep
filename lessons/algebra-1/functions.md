@@ -28,7 +28,8 @@ A common mistake is to write `-2^2` without brackets. That means `-(2^2) = -4`, 
     f(1) = 2(1) + 1                Substitute the result into f(x).
     f(1) = 3                       Work out f(1).
 
-Notice that `f(g(2)) = 3` but `g(f(2))` would be different.
+Notice that the order matters: `f(g(2)) = 3` but `g(f(2))` is different.  
+`f(2) = 2(2) + 1 = 5`, then `g(5) = 5^2 - 3 = 22`, so `g(f(2)) = 22`.
 
 ## Level 3: Use an inverse function
 
