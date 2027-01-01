@@ -37,12 +37,6 @@ class SolveRationalTest(unittest.TestCase):
         self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
 
     def test_example_2(self):
-        # Example 2: Rational(12, 2, -4)
-        # Question: 12/(x + 2) = -4
-        # Steps:
-        # - Multiply both sides by x + 2. -> 12 = -4(x + 2)
-        # - Divide both sides by -4. -> -3 = x + 2
-        # - Subtract 2 from both sides. -> x = -5
         rat = Rational(12, 2, -4)
         steps = solve(rat)
 
