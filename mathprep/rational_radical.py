@@ -3,7 +3,7 @@
 import random
 from dataclasses import dataclass
 
-from mathprep.functions import Step
+from mathprep.functions import Polynomial, Step
 
 
 @dataclass(frozen=True)
@@ -14,16 +14,18 @@ class Rational:
     b: int
     c: int
 
+    def __post_init__(self):
+        if self.b == 0:
+            raise ValueError("b cannot be zero")
+        if self.c == 0:
+            raise ValueError("c cannot be zero")
+
     def __str__(self) -> str:
-        if self.b >= 0:
-            denom = f"x + {self.b}"
-        else:
-            denom = f"x - {abs(self.b)}"
+        denom = str(Polynomial(0, 1, self.b))
         return f"{self.a}/({denom}) = {self.c}"
 
     def answer(self) -> int:
         """Return the solution x = a/c - b."""
-        # a/(x + b) = c => a = c(x + b) => a/c = x + b => x = a/c - b
         return self.a // self.c - self.b
 
 
