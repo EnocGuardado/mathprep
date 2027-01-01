@@ -30,6 +30,7 @@ def _format_terms(terms: list[tuple[int, str]], **fmt_kwargs) -> str:
 
 
 def _format_polynomial(a: int, b: int, c: int) -> str:
+    """Write ax^2 + bx + c in textbook style, leaving out zeros and ones."""
     return _format_terms([
         (a, "{value}x^2" if abs(a) != 1 else "x^2"),
         (b, "{value}x" if abs(b) != 1 else "x"),
