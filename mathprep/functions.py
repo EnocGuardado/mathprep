@@ -59,6 +59,8 @@ def _format_simplified(a: int, b: int, c: int, x: int) -> str:
 
 @dataclass(frozen=True)
 class Polynomial:
+    """Represent a polynomial ax^2 + bx + c."""
+
     a: int
     b: int
     c: int
@@ -67,6 +69,7 @@ class Polynomial:
         return _format_polynomial(self.a, self.b, self.c)
 
     def evaluate(self, x: int) -> int:
+        """Evaluate the polynomial at x."""
         return self.a * x * x + self.b * x + self.c
 
 
