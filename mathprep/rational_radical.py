@@ -194,6 +194,13 @@ def solve(problem: Rational | Radical | RadicalBothSides) -> list[Step]:
     # We need to relabel the first instruction from "Factor the quadratic." to "Factor the quadratic."
     # Actually they already match, so just use them
 
+    def _format_x_plus_d(x: int, d: int) -> str:
+        """Format x + d properly, showing as subtraction if d is negative."""
+        if d > 0:
+            return f"{x} + {d}"
+        else:
+            return f"{x} - {abs(d)}"
+
     # Steps 6-7: Check each solution in original equation
     # False solution first, then true solution
     false_sol = problem._false_solution
@@ -207,14 +214,14 @@ def solve(problem: Rational | Radical | RadicalBothSides) -> list[Step]:
     else:
         false_lhs_str = f"sqrt({false_lhs}) (undefined)"
     step6_instr = f"Check x = {false_sol} in the original equation."
-    step6_result = f"{false_lhs_str}, but {false_sol} + {problem.d} = {false_rhs}, so x = {false_sol} is not a solution"
+    step6_result = f"{false_lhs_str}, but {_format_x_plus_d(false_sol, problem.d)} = {false_rhs}, so x = {false_sol} is not a solution"
 
     # Check true solution
     true_lhs = true_sol + problem.b
     true_rhs = true_sol + problem.d
     true_lhs_str = f"sqrt({true_lhs}) = {int(true_lhs**0.5)}"
     step7_instr = f"Check x = {true_sol} in the original equation."
-    step7_result = f"{true_lhs_str} and {true_sol} + {problem.d} = {true_rhs}, so x = {true_sol}"
+    step7_result = f"{true_lhs_str} and {_format_x_plus_d(true_sol, problem.d)} = {true_rhs}, so x = {true_sol}"
 
     return [
         Step(step1_instr, step1_result),
