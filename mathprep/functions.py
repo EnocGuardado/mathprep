@@ -106,7 +106,7 @@ def solve(problem: Evaluation) -> list[Step]:
     """Solve a function evaluation problem, returning the ordered steps."""
     steps: list[Step] = []
 
-    # Step 1: Substitute x
+    
     steps.append(Step(f"Substitute {problem.x} for x.", problem.substituted()))
 
     # Step 2: Evaluate powers and products
