@@ -3,6 +3,8 @@
 import re
 from fractions import Fraction
 
+from .functions import Composition, Evaluation, Inverse
+from .functions import solve as solve_function
 from .inequalities import Inequality
 from .inequalities import solve as solve_inequality
 from .linear import Equation, solve
@@ -133,7 +135,10 @@ def parse_quadratic(text: str) -> tuple[Fraction, Fraction]:
 class Practice:
     """One problem, and how much of its solution has been shown."""
 
-    def __init__(self, problem: Equation | Inequality | System | Quadratic) -> None:
+    def __init__(
+        self,
+        problem: Equation | Inequality | System | Quadratic | Evaluation | Composition | Inverse
+    ) -> None:
         self.problem = problem
         if isinstance(problem, Inequality):
             self._steps = solve_inequality(problem)
@@ -141,6 +146,8 @@ class Practice:
             self._steps = solve_system(problem)
         elif isinstance(problem, Quadratic):
             self._steps = solve_quadratic(problem)
+        elif isinstance(problem, (Evaluation, Composition, Inverse)):
+            self._steps = solve_function(problem)
         else:
             self._steps = solve(problem)
         self._shown = 0
@@ -164,6 +171,8 @@ class Practice:
             n1, n2 = parse_quadratic(text)
             roots = self.problem.roots()
             return n1 == roots[0] and n2 == roots[1]
+        elif isinstance(self.problem, (Evaluation, Composition, Inverse)):
+            return parse_answer(text) == self.problem.answer()
         return parse_answer(text) == self._steps[-1].result.d
 
     def next_help(self) -> str:

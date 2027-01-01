@@ -1,6 +1,7 @@
 import unittest
 from fractions import Fraction
 
+from mathprep.functions import Composition, Evaluation, Inverse, Polynomial
 from mathprep.inequalities import Inequality
 from mathprep.linear import Equation
 from mathprep.practice import Practice, parse_answer, parse_inequality, parse_quadratic, parse_system
@@ -280,6 +281,69 @@ class QuadraticPracticeTest(unittest.TestCase):
         self.assertEqual("That gives x + 3 = 0 or x + 2 = 0. Next: Solve for x.", practice.next_help())
         self.assertFalse(practice.solution_shown)
         self.assertEqual("That gives x = -3 or x = -2.", practice.next_help())
+        self.assertTrue(practice.solution_shown)
+
+
+class FunctionsPracticeTest(unittest.TestCase):
+    def test_grades_evaluation_answer(self):
+        # f(x) = 2x^2 + 3x + 1. Find f(2). Answer: 15
+        f = Polynomial(2, 3, 1)
+        practice = Practice(Evaluation(f, 2))
+
+        for text in ["15", " 15 ", "15.0", "30/2"]:
+            with self.subTest(text):
+                self.assertTrue(practice.is_correct(text))
+        for text in ["14", "-15"]:
+            with self.subTest(text):
+                self.assertFalse(practice.is_correct(text))
+
+    def test_grades_composition_answer(self):
+        # f(x) = 2x + 1, g(x) = x^2 - 3. Find f(g(2)). Answer: 3
+        f = Polynomial(0, 2, 1)
+        g = Polynomial(1, 0, -3)
+        practice = Practice(Composition(f, g, 2))
+
+        self.assertTrue(practice.is_correct("3"))
+        self.assertFalse(practice.is_correct("1"))  # g(2) = 1
+
+    def test_grades_inverse_answer(self):
+        # f(x) = 3x - 5. Find f^-1(7). Answer: 4
+        f = Polynomial(0, 3, -5)
+        practice = Practice(Inverse(f, 7))
+
+        for text in ["4", "x = 4"]:
+            with self.subTest(text):
+                self.assertTrue(practice.is_correct(text))
+        self.assertFalse(practice.is_correct("16"))  # f(7) = 16
+
+    def test_functions_is_correct_raises_valueerror_on_bad_input(self):
+        f = Polynomial(0, 3, -5)
+        practice = Practice(Inverse(f, 7))
+        for text in ["", "abc", "x"]:
+            with self.subTest(text):
+                with self.assertRaises(ValueError):
+                    practice.is_correct(text)
+
+    def test_inverse_help_reveals_one_step_at_a_time(self):
+        f = Polynomial(0, 3, -5)
+        practice = Practice(Inverse(f, 7))
+
+        self.assertEqual(
+            "Hint: f^-1(7) is the x for which f(x) = 7. Write that equation.",
+            practice.next_help(),
+        )
+        self.assertFalse(practice.solution_shown)
+        self.assertEqual(
+            "That gives 3x - 5 = 7. Next: Add 5 to both sides.",
+            practice.next_help(),
+        )
+        self.assertFalse(practice.solution_shown)
+        self.assertEqual(
+            "That gives 3x = 12. Next: Divide both sides by 3.",
+            practice.next_help(),
+        )
+        self.assertFalse(practice.solution_shown)
+        self.assertEqual("That gives x = 4.", practice.next_help())
         self.assertTrue(practice.solution_shown)
 
 
