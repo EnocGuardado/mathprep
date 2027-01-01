@@ -3,7 +3,6 @@
 import random
 from dataclasses import dataclass
 
-
 def _format_terms(terms: list[tuple[int, str]], **fmt_kwargs) -> str:
     """Join terms with their signs into a string.
     
