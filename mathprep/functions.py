@@ -155,14 +155,29 @@ def solve(problem: Evaluation) -> list[Step]:
     """Solve a function evaluation problem, returning the ordered steps."""
     steps: list[Step] = []
 
-    
-    steps.append(Step(f"Substitute {problem.x} for x.", problem.substituted()))
+    if isinstance(problem, Composition):
+        # Step 1: Substitute x in g
+        steps.append(Step(f"Start inside: substitute {problem.x} for x in g(x).", problem.inner_substituted()))
 
-    
-    steps.append(Step("Work out the powers and products.", problem.simplified()))
+        # Step 2: Evaluate g(x)
+        steps.append(Step("Work out g(x).", str(problem.inner_evaluated())))
 
-    
-    steps.append(Step("Add and subtract from left to right.", str(problem.answer())))
+        # Step 3: Substitute g(x) into f
+        steps.append(Step(f"Substitute {problem.inner_evaluated()} for x in f(x).", problem.outer_substituted()))
+
+        # Step 4: Evaluate f(g(x))
+        steps.append(Step("Work out f(g(x)).", str(problem.answer())))
+
+    else:
+        # Original Evaluation logic
+        
+        steps.append(Step(f"Substitute {problem.x} for x.", problem.substituted()))
+
+        # Step 2: Evaluate powers and products
+        steps.append(Step("Work out the powers and products.", problem.simplified()))
+
+        # Step 3: Final answer
+        steps.append(Step("Add and subtract from left to right.", str(problem.answer())))
 
     return steps
 
