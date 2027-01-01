@@ -4,17 +4,18 @@ import random
 from dataclasses import dataclass
 
 
-def _format_terms(terms: list[tuple[int, str]]) -> str:
+def _format_terms(terms: list[tuple[int, str]], **fmt_kwargs) -> str:
     """Join terms with their signs into a string.
     
-    Each term is (coefficient, format_string) where format_string contains {value}.
+    Each term is (coefficient, format_string) where format_string contains {value}
+    and optionally other keys provided in fmt_kwargs.
     The coefficient determines the sign and whether the term is shown.
     """
     parts = []
     for coeff, fmt in terms:
         if coeff == 0:
             continue
-        value = fmt.format(value=abs(coeff))
+        value = fmt.format(value=abs(coeff), **fmt_kwargs)
         if not parts:
             if coeff < 0:
                 parts.append(f"-{value}")
@@ -43,7 +44,7 @@ def _format_evaluated(a: int, b: int, c: int, x: int) -> str:
         (a, "{value}({x})^2" if abs(a) != 1 else "({x})^2"),
         (b, "{value}({x})" if abs(b) != 1 else "({x})"),
         (c, "{value}"),
-    ])
+    ], x=x)
 
 
 def _format_simplified(a: int, b: int, c: int, x: int) -> str:
