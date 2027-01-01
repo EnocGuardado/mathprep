@@ -315,7 +315,7 @@ class NewProblemLevel3Test(unittest.TestCase):
             steps = solve(prob)
             # Find the false solution from the check steps
             check_steps = [s for s in steps if s.instruction.startswith("Check x = ")]
-            false_sol = int(check_steps[0].instruction.split("=")[1].split(" ")[0].strip())
+            false_sol = int(check_steps[0].instruction.split("x = ")[1].split(" ")[0])
             # The false solution should make the equation false
             self.assertNotEqual((false_sol + prob.b) ** 0.5, false_sol + prob.d)
 
