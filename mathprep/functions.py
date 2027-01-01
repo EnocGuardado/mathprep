@@ -193,6 +193,12 @@ def solve(problem: Evaluation | Composition | Inverse) -> list[Step]:
         Step("Add and subtract from left to right.", str(problem.answer())),
     ]
 
+    return [
+        Step(f"Substitute {problem.x} for x.", problem.substituted()),
+        Step("Work out the powers and products.", problem.simplified()),
+        Step("Add and subtract from left to right.", str(problem.answer())),
+    ]
+
 
 LEVELS = {
     1: "Evaluate a function",
