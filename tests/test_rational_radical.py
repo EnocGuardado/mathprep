@@ -3,7 +3,7 @@
 import random
 import unittest
 
-from mathprep.rational_radical import LEVELS, Rational, new_problem, solve
+from mathprep.rational_radical import LEVELS, Radical, Rational, new_problem, solve
 
 
 class RationalStrTest(unittest.TestCase):
@@ -107,12 +107,100 @@ class NewProblemLevel1Test(unittest.TestCase):
             self.assertEqual(str(ans), steps[-1].result.split("=")[1].strip())
 
 
+class RadicalStrTest(unittest.TestCase):
+    def test_str_representation(self):
+        # Example 1: sqrt(2x + 3) = 5
+        rad1 = Radical(2, 3, 5)
+        self.assertEqual("sqrt(2x + 3) = 5", str(rad1))
+
+        # Example 2: sqrt(-3x - 2) = 4
+        rad2 = Radical(-3, -2, 4)
+        self.assertEqual("sqrt(-3x - 2) = 4", str(rad2))
+
+    def test_a_zero_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            Radical(0, 3, 5)
+
+    def test_b_zero_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            Radical(2, 0, 5)
+
+    def test_c_negative_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            Radical(2, 3, -5)
+
+
+class SolveRadicalTest(unittest.TestCase):
+    def test_example_1(self):
+        rad = Radical(2, 3, 5)
+        steps = solve(rad)
+
+        expected = [
+            ("Square both sides.", "2x + 3 = 25"),
+            ("Subtract 3 from both sides.", "2x = 22"),
+            ("Divide both sides by 2.", "x = 11"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
+
+    def test_example_2(self):
+        rad = Radical(-3, -2, 4)
+        steps = solve(rad)
+
+        expected = [
+            ("Square both sides.", "-3x - 2 = 16"),
+            ("Add 2 to both sides.", "-3x = 18"),
+            ("Divide both sides by -3.", "x = -6"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
+
+    def test_answer_method(self):
+        # Example 1: x = 11
+        rad1 = Radical(2, 3, 5)
+        self.assertEqual(11, rad1.answer())
+
+        # Example 2: x = -6
+        rad2 = Radical(-3, -2, 4)
+        self.assertEqual(-6, rad2.answer())
+
+
+class NewProblemLevel2Test(unittest.TestCase):
+    def test_level_2_constraints_and_answer(self):
+        rng = random.Random(42)
+        for _ in range(200):
+            rad = new_problem(2, rng)
+
+            # Verify answer is a whole number from -10 to 10
+            ans = rad.answer()
+            self.assertGreaterEqual(ans, -10)
+            self.assertLessEqual(ans, 10)
+
+            # Verify a is from -5 to 5 and not 0, 1, -1
+            self.assertGreaterEqual(rad.a, -5)
+            self.assertLessEqual(rad.a, 5)
+            self.assertNotEqual(rad.a, 0, "a should not be zero")
+            self.assertNotEqual(abs(rad.a), 1, "a should not be 1 or -1")
+
+            # Verify b is from -20 to 20 and not 0
+            self.assertGreaterEqual(rad.b, -20)
+            self.assertLessEqual(rad.b, 20)
+            self.assertNotEqual(rad.b, 0, "b should not be zero")
+
+            # Verify c is from 1 to 9
+            self.assertGreaterEqual(rad.c, 1)
+            self.assertLessEqual(rad.c, 9)
+
+            # Verify the equation holds: sqrt(a*x + b) = c
+            # i.e., a*x + b = c^2
+            self.assertEqual(rad.a * ans + rad.b, rad.c * rad.c)
+
+            # Verify the steps produce the correct answer
+            steps = solve(rad)
+            self.assertEqual(str(ans), steps[-1].result.split("=")[1].strip())
+
+
 class UnknownLevelTest(unittest.TestCase):
     def test_unknown_level_raises_value_error(self):
         rng = random.Random(42)
-        with self.assertRaises(ValueError):
-            new_problem(2, rng)
-
         with self.assertRaises(ValueError):
             new_problem(0, rng)
 
@@ -121,8 +209,8 @@ class UnknownLevelTest(unittest.TestCase):
 
 
 class LEVELSTest(unittest.TestCase):
-    def test_levels_has_only_level_1(self):
-        self.assertEqual({1: "x in the denominator"}, LEVELS)
+    def test_levels_has_level_1_and_2(self):
+        self.assertEqual({1: "x in the denominator", 2: "x under a square root"}, LEVELS)
 
 
 if __name__ == "__main__":
