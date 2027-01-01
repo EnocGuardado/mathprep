@@ -91,8 +91,7 @@ class Composition:
     def inner_substituted(self) -> str:
         return _format_evaluated(self.g.a, self.g.b, self.g.c, self.x)
 
-    def inner_substituted_labeled(self) -> str:
-        return f"g({self.x}) = {self.inner_substituted()}"
+    # Removed: inner_substituted_labeled - moved to solve
 
     def inner_evaluated(self) -> int:
         return self.g.evaluate(self.x)
