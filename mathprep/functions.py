@@ -125,7 +125,7 @@ def solve(problem: Evaluation | Composition) -> list[Step]:
                 f"Start inside: substitute {problem.x} for x in g(x).",
                 f"g({problem.x}) = {problem.inner_substituted()}",
             ),
-            Step(f"Work out g({problem.x}).", problem.inner_evaluated_labeled()),
+            Step(f"Work out g({problem.x}).", f"g({problem.x}) = {problem.inner_evaluated()}"),
             Step(
                 f"Substitute {y} for x in f(x).",
                 problem.outer_substituted_labeled(),
