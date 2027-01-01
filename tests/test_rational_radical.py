@@ -335,7 +335,10 @@ class UnknownLevelTest(unittest.TestCase):
 
 class LEVELSTest(unittest.TestCase):
     def test_levels_has_level_1_and_2(self):
-        self.assertEqual({1: "x in the denominator", 2: "x under a square root", 3: "x on both sides of a square root"}, LEVELS)
+        self.assertEqual(
+            {1: "x in the denominator", 2: "x under a square root", 3: "x on both sides of a square root"},
+            LEVELS
+        )
 
 
 if __name__ == "__main__":
