@@ -97,29 +97,68 @@ class Evaluation:
 
 
 @dataclass(frozen=True)
+class Composition:
+    """Represent a function composition problem: f(x), g(x) = polynomials. Find f(g(x_value))."""
+
+    f: Polynomial
+    g: Polynomial
+    x: int
+
+    def __str__(self) -> str:
+        return f"f(x) = {self.f}, g(x) = {self.g}. Find f(g({self.x}))."
+
+    def inner_substituted(self) -> str:
+        """Return g(x) with x substituted, e.g., (2)^2 - 3."""
+        return _format_evaluated(self.g.a, self.g.b, self.g.c, self.x)
+
+    def inner_evaluated(self) -> int:
+        """Return g(x) evaluated at x."""
+        return self.g.evaluate(self.x)
+
+    def outer_substituted(self) -> str:
+        """Return f(y) with y = g(x) substituted."""
+        y = self.inner_evaluated()
+        return _format_evaluated(self.f.a, self.f.b, self.f.c, y)
+
+    def answer(self) -> int:
+        """Return f(g(x)) evaluated."""
+        return self.f.evaluate(self.g.evaluate(self.x))
+
+
+@dataclass(frozen=True)
 class Step:
+    """A single solution step: instruction text and the resulting expression."""
     instruction: str
     result: str
 
 
-def solve(problem: Evaluation) -> list[Step]:
-    """Solve a function evaluation problem, returning the ordered steps."""
-    steps: list[Step] = []
+def solve(problem: Evaluation | Composition) -> list[Step]:
+    """Solve a problem (evaluation or composition), returning the ordered steps."""
+    if isinstance(problem, Composition):
+        y = problem.inner_evaluated()
+        return [
+            Step(
+                f"Start inside: substitute {problem.x} for x in g(x).",
+                f"g({problem.x}) = {problem.inner_substituted()}",
+            ),
+            Step(f"Work out g({problem.x}).", f"g({problem.x}) = {problem.inner_evaluated()}"),
+            Step(
+                f"Substitute {y} for x in f(x).",
+                f"f({y}) = {problem.outer_substituted()}",
+            ),
+            Step(f"Work out f({y}).", str(problem.answer())),
+        ]
 
-    # Step 1: Substitute x
-    steps.append(Step(f"Substitute {problem.x} for x.", problem.substituted()))
-
-    # Step 2: Evaluate powers and products
-    steps.append(Step("Work out the powers and products.", problem.simplified()))
-
-    # Step 3: Final answer
-    steps.append(Step("Add and subtract from left to right.", str(problem.answer())))
-
-    return steps
+    return [
+        Step(f"Substitute {problem.x} for x.", problem.substituted()),
+        Step("Work out the powers and products.", problem.simplified()),
+        Step("Add and subtract from left to right.", str(problem.answer())),
+    ]
 
 
 LEVELS = {
     1: "Evaluate a function",
+    2: "Compose two functions",
 }
 
 
@@ -128,24 +167,48 @@ def _nonzero(rng: random.Random, limit: int) -> int:
     return rng.choice([-1, 1]) * rng.randint(1, limit)
 
 
-def new_problem(level: int, rng: random.Random) -> Evaluation:
-    """Generate a random evaluation problem.
+def new_problem(level: int, rng: random.Random) -> Evaluation | Composition:
+    """Generate a random evaluation or composition problem.
 
-    Every problem has an x^2 term (a != 0) and a linear term (b != 0).
+    Level 1: Evaluate a quadratic function at a non-zero x.
+    Level 2: Compose a linear function with a quadratic function at a non-zero x.
+    Every problem has x^2 term (a != 0) and linear term (b != 0) for the inner function.
     x is never 0.
     The answer is between -100 and 100.
     """
-    if level != 1:
-        raise ValueError(f"unknown level: {level}")
+    if level == 1:
+        while True:
+            a = _nonzero(rng, 5)
+            b = _nonzero(rng, 5)
+            c = rng.randint(-5, 5)
+            x = _nonzero(rng, 5)
 
-    while True:
-        a = _nonzero(rng, 5)
-        b = _nonzero(rng, 5)
-        c = rng.randint(-5, 5)
-        x = _nonzero(rng, 5)
+            f = Polynomial(a, b, c)
+            ans = f.evaluate(x)
 
-        f = Polynomial(a, b, c)
-        ans = f.evaluate(x)
+            if -100 <= ans <= 100:
+                return Evaluation(f, x)
 
-        if -100 <= ans <= 100:
-            return Evaluation(f, x)
+    if level == 2:
+        while True:
+            ag = _nonzero(rng, 5)
+            bg = rng.randint(-5, 5)
+            cg = rng.randint(-5, 5)
+            bf = _nonzero(rng, 5)
+            cff = rng.randint(-5, 5)
+            x = _nonzero(rng, 5)
+
+            g = Polynomial(ag, bg, cg)
+            f = Polynomial(0, bf, cff)
+
+            gx = g.evaluate(x)
+            fgx = f.evaluate(gx)
+
+            if not (-100 <= gx <= 100):
+                continue
+            if not (-100 <= fgx <= 100):
+                continue
+
+            return Composition(f, g, x)
+
+    raise ValueError(f"Unknown level: {level}")
