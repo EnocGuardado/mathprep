@@ -321,7 +321,8 @@ class NewProblemLevel3Test(unittest.TestCase):
             # Verify the steps produce the correct answer (last step is check of true solution)
             # Format: "sqrt(...) = ... and ... = ..., so x = ans"
             last_step = steps[-1].result
-            self.assertTrue(last_step.endswith(f"so x = {ans}"), f"Last step doesn't end with 'so x = {ans}': {last_step}")
+            msg = f"Last step doesn't end with 'so x = {ans}': {last_step}"
+            self.assertTrue(last_step.endswith(f"so x = {ans}"), msg)
 
 
 class UnknownLevelTest(unittest.TestCase):
