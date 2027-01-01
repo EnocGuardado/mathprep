@@ -177,7 +177,7 @@ def solve(problem: Rational | Radical | RadicalBothSides) -> list[Step]:
     # sqrt(x + b) = x + d  ->  x + b = (x + d)^2 = x^2 + 2dx + d^2
     left_poly = Polynomial(0, 1, problem.b)
     # Right side: (x + d)^2 = x^2 + 2dx + d^2
-    right_poly = Polynomial(problem.d * problem.d, 2 * problem.d, 1)
+    right_poly = Polynomial(1, 2 * problem.d, problem.d * problem.d)
     step1_instr = "Square both sides."
     step1_result = f"{left_poly} = {right_poly}"
 
