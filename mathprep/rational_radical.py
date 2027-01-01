@@ -4,7 +4,8 @@ import random
 from dataclasses import dataclass
 
 from mathprep.functions import Polynomial, Step
-from mathprep.quadratics import Quadratic, solve as solve_quadratic
+from mathprep.quadratics import Quadratic
+from mathprep.quadratics import solve as solve_quadratic
 
 
 @dataclass(frozen=True)
