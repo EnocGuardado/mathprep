@@ -112,7 +112,7 @@ def solve(problem: Evaluation) -> list[Step]:
     
     steps.append(Step("Work out the powers and products.", problem.simplified()))
 
-    # Step 3: Final answer
+    
     steps.append(Step("Add and subtract from left to right.", str(problem.answer())))
 
     return steps
