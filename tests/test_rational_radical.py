@@ -114,8 +114,6 @@ class UnknownLevelTest(unittest.TestCase):
 
 class LEVELSTest(unittest.TestCase):
     def test_levels_has_only_level_1(self):
-        from mathprep.rational_radical import LEVELS
-
         self.assertEqual({1: "x in the denominator"}, LEVELS)
 
 
