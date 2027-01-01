@@ -127,6 +127,7 @@ class Composition:
 
 @dataclass(frozen=True)
 class Step:
+    """A single solution step: instruction text and the resulting expression."""
     instruction: str
     result: str
 
