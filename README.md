@@ -62,11 +62,12 @@ If the AI tutor is unavailable, lessons, practice and grading still work.
 
 ### Done
 - **Web app deployed to homelab** (Docker, Argo CD)
-- **Four units complete** with lessons, generated practice, step-by-step review, and saved progress:
+- **Five units complete** with lessons, generated practice, step-by-step review, and saved progress:
   1. Solving linear equations (3 levels)
   2. Solving linear inequalities (3 levels)
   3. Solving systems of equations (3 levels)
   4. Solving quadratics by factoring (3 levels)
+  5. Functions (3 levels)
 - Terminal practice for linear equations
 - Unit and integration tests run on every PR
 - Security scan and container build on every PR
