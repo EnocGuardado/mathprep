@@ -163,10 +163,19 @@ LEVELS = {
 
 
 def _nonzero(rng: random.Random, limit: int) -> int:
+    """Return a non-zero integer between -limit and limit (inclusive)."""
     return rng.choice([-1, 1]) * rng.randint(1, limit)
 
 
 def new_problem(level: int, rng: random.Random) -> Evaluation | Composition:
+    """Generate a random evaluation or composition problem.
+
+    Level 1: Evaluate a quadratic function at a non-zero x.
+    Level 2: Compose a linear function with a quadratic function at a non-zero x.
+    Every problem has x^2 term (a != 0) and linear term (b != 0) for the inner function.
+    x is never 0.
+    The answer is between -100 and 100.
+    """
     if level == 1:
         while True:
             a = _nonzero(rng, 5)
