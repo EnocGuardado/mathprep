@@ -70,4 +70,4 @@ Type the number only, or with `x =`:
 - `-3`
 - `x = -3`
 
-For fractions, use `/` like `-1/2`. For decimals, use a dot like `-0.5`.
+Every answer in this unit is a whole number.
