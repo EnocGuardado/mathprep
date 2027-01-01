@@ -75,6 +75,8 @@ class Polynomial:
 
 @dataclass(frozen=True)
 class Evaluation:
+    """Represent a function evaluation problem: f(x) = polynomial. Find f(x_value)."""
+
     f: Polynomial
     x: int
 
@@ -82,12 +84,15 @@ class Evaluation:
         return f"f(x) = {self.f}. Find f({self.x})."
 
     def substituted(self) -> str:
+        """Return the expression with x substituted, e.g., 2(2)^2 + 3(2) + 1."""
         return _format_evaluated(self.f.a, self.f.b, self.f.c, self.x)
 
     def simplified(self) -> str:
+        """Return the simplified expression after evaluating powers, e.g., 8 + 6 + 1."""
         return _format_simplified(self.f.a, self.f.b, self.f.c, self.x)
 
     def answer(self) -> int:
+        """Return the final numeric answer."""
         return self.f.evaluate(self.x)
 
 
