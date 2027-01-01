@@ -123,6 +123,7 @@ class Step:
 
 
 def solve(problem: Evaluation | Composition) -> list[Step]:
+    """Solve a problem (evaluation or composition), returning the ordered steps."""
     if isinstance(problem, Composition):
         y = problem.inner_evaluated()
         return [
