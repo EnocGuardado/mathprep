@@ -2,7 +2,7 @@
 
 A personal math tutor: short lessons, then practice with step-by-step review. **Only Algebra 1 units exist so far; Geometry, Algebra 2, Precalculus and Calculus are planned.**
 
-**Status:** the web app runs in the homelab with four complete Algebra 1 units: linear equations, linear inequalities, systems of equations, and quadratics by factoring. Each unit has a Markdown lesson and 3 levels of generated practice with exact solution steps. Progress (finished / unaided count per level) is saved in SQLite. The AI tutor and spaced review are not built yet.
+**Status:** the web app runs in the homelab with five complete Algebra 1 units: linear equations, linear inequalities, systems of equations, quadratics by factoring, and functions. Each unit has a Markdown lesson and 3 levels of generated practice with exact solution steps. Progress (finished / unaided count per level) is saved in SQLite. The AI tutor and spaced review are not built yet.
 
 ## Try it
 
@@ -62,11 +62,12 @@ If the AI tutor is unavailable, lessons, practice and grading still work.
 
 ### Done
 - **Web app deployed to homelab** (Docker, Argo CD)
-- **Four units complete** with lessons, generated practice, step-by-step review, and saved progress:
+- **Five units complete** with lessons, generated practice, step-by-step review, and saved progress:
   1. Solving linear equations (3 levels)
   2. Solving linear inequalities (3 levels)
   3. Solving systems of equations (3 levels)
   4. Solving quadratics by factoring (3 levels)
+  5. Functions (3 levels)
 - Terminal practice for linear equations
 - Unit and integration tests run on every PR
 - Security scan and container build on every PR
@@ -80,7 +81,7 @@ If the AI tutor is unavailable, lessons, practice and grading still work.
 
 The app targets the ACCUPLACER Advanced Algebra and Functions placement test. Units are ordered by what that test covers:
 
-1. Functions
+1. **Functions (done)**
 2. Polynomial, rational and radical equations
 3. Exponents and logarithms
 4. Geometry and trigonometry

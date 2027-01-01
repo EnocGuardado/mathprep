@@ -321,8 +321,9 @@ class FunctionsPracticeTest(unittest.TestCase):
         practice = Practice(Inverse(f, 7))
         for text in ["", "abc", "x"]:
             with self.subTest(text):
-                with self.assertRaises(ValueError):
+                with self.assertRaises(ValueError) as cm:
                     practice.is_correct(text)
+                self.assertEqual("Type a number, such as 4, -1.5 or 3/2.", str(cm.exception))
 
     def test_inverse_help_reveals_one_step_at_a_time(self):
         f = Polynomial(0, 3, -5)

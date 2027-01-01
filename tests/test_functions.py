@@ -2,6 +2,7 @@
 
 import random
 import unittest
+from pathlib import Path
 
 from mathprep.functions import Composition, Evaluation, Inverse, Polynomial, new_problem, solve
 
@@ -275,6 +276,36 @@ class NewProblemLevel3Test(unittest.TestCase):
 
             # Put x into f and compare with y
             self.assertEqual(inv.f.b * x + inv.f.c, inv.y)
+
+
+class LessonExampleTest(unittest.TestCase):
+    """The worked examples in the lesson must match what the code produces."""
+
+    def test_lesson_examples_match_solve_output(self):
+        """Read the lesson and verify each level's equation and every solve() step result appears in the text."""
+        lesson_path = Path(__file__).parent.parent / "lessons" / "algebra-1" / "functions.md"
+        lesson_text = lesson_path.read_text()
+
+        # Level 1: f(x) = 2x^2 + 3x + 1. Find f(2).
+        eval1 = Evaluation(Polynomial(2, 3, 1), 2)
+        steps = solve(eval1)
+        self.assertIn(str(eval1), lesson_text, "Level 1 equation not found in lesson")
+        for step in steps:
+            self.assertIn(step.result, lesson_text, f"Level 1 step result not found: {step.result}")
+
+        # Level 2: f(x) = 2x + 1, g(x) = x^2 - 3. Find f(g(2)).
+        comp = Composition(Polynomial(0, 2, 1), Polynomial(1, 0, -3), 2)
+        steps = solve(comp)
+        self.assertIn(str(comp), lesson_text, "Level 2 equation not found in lesson")
+        for step in steps:
+            self.assertIn(step.result, lesson_text, f"Level 2 step result not found: {step.result}")
+
+        # Level 3: f(x) = 3x - 5. Find f^-1(7).
+        inv = Inverse(Polynomial(0, 3, -5), 7)
+        steps = solve(inv)
+        self.assertIn(str(inv), lesson_text, "Level 3 equation not found in lesson")
+        for step in steps:
+            self.assertIn(step.result, lesson_text, f"Level 3 step result not found: {step.result}")
 
 
 if __name__ == "__main__":
