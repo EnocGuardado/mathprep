@@ -126,14 +126,25 @@ class Composition:
 
 
 @dataclass(frozen=True)
+class Inverse:
+    """Represent an inverse function problem: f(x) = linear polynomial. Find f^-1(y)."""
+
+    f: Polynomial
+    y: int
+
+    def __str__(self) -> str:
+        return f"f(x) = {self.f}. Find f^-1({self.y})."
+
+
+@dataclass(frozen=True)
 class Step:
     """A single solution step: instruction text and the resulting expression."""
     instruction: str
     result: str
 
 
-def solve(problem: Evaluation | Composition) -> list[Step]:
-    """Solve a problem (evaluation or composition), returning the ordered steps."""
+def solve(problem: Evaluation | Composition | Inverse) -> list[Step]:
+    """Solve a problem (evaluation, composition or inverse), returning the ordered steps."""
     if isinstance(problem, Composition):
         y = problem.inner_evaluated()
         return [
@@ -149,6 +160,54 @@ def solve(problem: Evaluation | Composition) -> list[Step]:
             Step(f"Work out f({y}).", str(problem.answer())),
         ]
 
+    if isinstance(problem, Inverse):
+        # f is linear: f(x) = b*x + c, find x such that f(x) = y
+        # Equation: b*x + c = y
+        b = problem.f.b
+        c = problem.f.c
+        y = problem.y
+
+        steps = []
+
+        # Step 1: Write the equation
+        eq_left = _format_terms([
+            (b, "{value}x" if abs(b) != 1 else "x"),
+            (c, "{value}"),
+        ])
+        steps.append(Step(
+            f"f^-1({y}) is the x for which f(x) = {y}. Write that equation.",
+            f"{eq_left} = {y}"
+        ))
+
+        # Step 2: Add/subtract c from both sides
+        # b*x + c = y -> b*x = y - c
+        rhs = y - c
+        if c > 0:
+            op = f"Subtract {c} from both sides."
+        else:
+            op = f"Add {abs(c)} to both sides."
+        eq_left = _format_terms([
+            (b, "{value}x" if abs(b) != 1 else "x"),
+        ])
+        steps.append(Step(
+            op,
+            f"{eq_left} = {rhs}"
+        ))
+
+        # Step 3: Divide both sides by b
+        x = rhs // b  # should divide evenly
+        if b > 0:
+            op = f"Divide both sides by {b}."
+        else:
+            op = f"Divide both sides by {b}."
+        steps.append(Step(
+            op,
+            f"x = {x}"
+        ))
+
+        return steps
+
+    # Evaluation
     return [
         Step(f"Substitute {problem.x} for x.", problem.substituted()),
         Step("Work out the powers and products.", problem.simplified()),
@@ -159,6 +218,7 @@ def solve(problem: Evaluation | Composition) -> list[Step]:
 LEVELS = {
     1: "Evaluate a function",
     2: "Compose two functions",
+    3: "Use an inverse function",
 }
 
 
@@ -167,14 +227,15 @@ def _nonzero(rng: random.Random, limit: int) -> int:
     return rng.choice([-1, 1]) * rng.randint(1, limit)
 
 
-def new_problem(level: int, rng: random.Random) -> Evaluation | Composition:
-    """Generate a random evaluation or composition problem.
+def new_problem(level: int, rng: random.Random) -> Evaluation | Composition | Inverse:
+    """Generate a random evaluation, composition or inverse problem.
 
     Level 1: Evaluate a quadratic function at a non-zero x.
     Level 2: Compose a linear function with a quadratic function at a non-zero x.
-    Every problem has x^2 term (a != 0) and linear term (b != 0) for the inner function.
-    x is never 0.
-    The answer is between -100 and 100.
+             g may have no x term.
+    Level 3: Use an inverse function. f is linear, the number in front of x is not
+             0, 1 or -1, the number after it is not 0, and the answer is a whole
+             number from -10 to 10. Choose the answer first and work out y from it.
     """
     if level == 1:
         while True:
@@ -210,5 +271,22 @@ def new_problem(level: int, rng: random.Random) -> Evaluation | Composition:
                 continue
 
             return Composition(f, g, x)
+
+    if level == 3:
+        while True:
+            # Choose answer x first, whole number from -10 to 10
+            x = rng.randint(-10, 10)
+            # b is not 0, 1, or -1
+            b = rng.choice([i for i in range(-5, 6) if i not in (0, 1, -1)])
+            # c is not 0
+            c = rng.choice([i for i in range(-5, 6) if i != 0])
+
+            f = Polynomial(0, b, c)
+            # y = f(x) = b*x + c
+            y = f.evaluate(x)
+
+            # y must be from -10 to 10
+            if -10 <= y <= 10:
+                return Inverse(f, y)
 
     raise ValueError(f"Unknown level: {level}")
