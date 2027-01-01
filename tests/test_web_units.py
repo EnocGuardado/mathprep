@@ -205,6 +205,99 @@ class WebUnitsTest(unittest.TestCase):
         self.assertIs(problem, self.problem())
         self.assertIn(str(problem), html)
 
+    # -- functions unit -----------------------------------------------------
+
+    def test_functions_shows_its_lesson_label_and_problem(self) -> None:
+        html = self.page(unit="functions")
+
+        self.assertIn("<h1>Functions</h1>", html)
+        self.assertIn("Answer (such as 15):", html)
+        self.assertIsInstance(self.problem(), (Evaluation, Composition, Inverse))
+
+    def test_functions_level_1_problem(self) -> None:
+        html = self.page(unit="functions", level=1)
+
+        self.assertIn("<h1>Functions</h1>", html)
+        self.assertIsInstance(self.problem(), Evaluation)
+
+    def test_functions_level_2_problem(self) -> None:
+        html = self.page(unit="functions", level=2)
+
+        self.assertIn("<h1>Functions</h1>", html)
+        self.assertIsInstance(self.problem(), Composition)
+
+    def test_functions_level_3_problem(self) -> None:
+        html = self.page(unit="functions", level=3)
+
+        self.assertIn("<h1>Functions</h1>", html)
+        self.assertIsInstance(self.problem(), Inverse)
+
+    def test_a_correct_functions_answer_says_so_and_is_saved_under_its_unit(self) -> None:
+        self.client.get("/", params={"unit": "functions", "level": 1})
+        # The answer is the last step's result
+        practice = self.state()["practice"]
+        steps = solve_function(practice.problem)
+        answer = str(steps[-1].result)
+
+        self.client.post("/answer", data={"reply": answer}, follow_redirects=False)
+
+        html = self.page()
+        self.assertEqual(["Correct!"], self.messages(html))
+        self.assertEqual(
+            {1: web.progress.Score(1, 1)},
+            web.progress.score("functions"),
+        )
+        self.assertEqual({}, web.progress.score("linear-equations"))
+
+    def test_typing_non_number_gets_functions_message_and_no_hint(self) -> None:
+        self.client.get("/", params={"unit": "functions", "level": 1})
+
+        self.client.post("/answer", data={"reply": "abc"}, follow_redirects=False)
+
+        html = self.page()
+        self.assertEqual(
+            ["Type a number, such as 4, -1.5 or 3/2."],
+            self.messages(html),
+        )
+
+    def test_after_next_the_unit_is_still_functions(self) -> None:
+        self.client.get("/", params={"unit": "functions"})
+
+        self.client.post("/next", follow_redirects=False)
+
+        self.assertIn("<h1>Functions</h1>", self.page())
+
+    def test_after_a_level_link_the_unit_is_still_functions(self) -> None:
+        self.client.get("/", params={"unit": "functions"})
+
+        html = self.page(level=2)
+
+        self.assertIn("<h1>Functions</h1>", html)
+
+    def test_functions_help_reveals_one_step_at_a_time(self) -> None:
+        self.client.get("/", params={"unit": "functions", "level": 1})
+        practice = self.state()["practice"]
+        steps = solve_function(practice.problem)
+
+        self.client.post("/help", follow_redirects=False)
+        self.assertEqual([f"Hint: {steps[0].instruction}"], self.messages(self.page()))
+
+        self.client.post("/help", follow_redirects=False)
+        self.assertEqual(
+            [f"Hint: {steps[0].instruction}", f"That gives {steps[0].result}. Next: {steps[1].instruction}"],
+            self.messages(self.page()),
+        )
+
+        self.client.post("/help", follow_redirects=False)
+        self.assertEqual(
+            [
+                f"Hint: {steps[0].instruction}",
+                f"That gives {steps[0].result}. Next: {steps[1].instruction}",
+                f"That gives {steps[-1].result}.",
+            ],
+            self.messages(self.page()),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
