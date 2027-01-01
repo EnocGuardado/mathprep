@@ -152,7 +152,6 @@ LEVELS = {
 
 
 def _nonzero(rng: random.Random, limit: int) -> int:
-    """Return a non-zero integer between -limit and limit (inclusive)."""
     return rng.choice([-1, 1]) * rng.randint(1, limit)
 
 
