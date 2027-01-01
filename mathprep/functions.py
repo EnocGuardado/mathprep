@@ -135,6 +135,13 @@ class Inverse:
     def __str__(self) -> str:
         return f"f(x) = {self.f}. Find f^-1({self.y})."
 
+    def answer(self) -> int:
+        """Return the final numeric answer."""
+        b = self.f.b
+        c = self.f.c
+        y = self.y
+        return (y - c) // b
+
 
 @dataclass(frozen=True)
 class Step:
