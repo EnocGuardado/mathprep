@@ -81,7 +81,7 @@ If the AI tutor is unavailable, lessons, practice and grading still work.
 
 The app targets the ACCUPLACER Advanced Algebra and Functions placement test. Units are ordered by what that test covers:
 
-1. Functions
+1. **Functions (done)**
 2. Polynomial, rational and radical equations
 3. Exponents and logarithms
 4. Geometry and trigonometry
