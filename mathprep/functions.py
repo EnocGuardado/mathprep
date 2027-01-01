@@ -161,51 +161,24 @@ def solve(problem: Evaluation | Composition | Inverse) -> list[Step]:
         ]
 
     if isinstance(problem, Inverse):
-        # f is linear: f(x) = b*x + c, find x such that f(x) = y
-        # Equation: b*x + c = y
         b = problem.f.b
         c = problem.f.c
         y = problem.y
 
-        steps = []
-
-        # Step 1: Write the equation
-        eq_left = _format_terms([
-            (b, "{value}x" if abs(b) != 1 else "x"),
-            (c, "{value}"),
-        ])
-        steps.append(Step(
-            f"f^-1({y}) is the x for which f(x) = {y}. Write that equation.",
-            f"{eq_left} = {y}"
-        ))
-
-        # Step 2: Add/subtract c from both sides
-        # b*x + c = y -> b*x = y - c
         rhs = y - c
-        if c > 0:
-            op = f"Subtract {c} from both sides."
-        else:
-            op = f"Add {abs(c)} to both sides."
-        eq_left = _format_terms([
-            (b, "{value}x" if abs(b) != 1 else "x"),
-        ])
-        steps.append(Step(
-            op,
-            f"{eq_left} = {rhs}"
-        ))
+        x = rhs // b
 
-        # Step 3: Divide both sides by b
-        x = rhs // b  # should divide evenly
-        if b > 0:
-            op = f"Divide both sides by {b}."
-        else:
-            op = f"Divide both sides by {b}."
-        steps.append(Step(
-            op,
-            f"x = {x}"
-        ))
-
-        return steps
+        return [
+            Step(
+                f"f^-1({y}) is the x for which f(x) = {y}. Write that equation.",
+                f"{problem.f} = {y}",
+            ),
+            Step(
+                f"Subtract {c} from both sides." if c > 0 else f"Add {abs(c)} to both sides.",
+                f"{b}x = {rhs}",
+            ),
+            Step(f"Divide both sides by {b}.", f"x = {x}"),
+        ]
 
     # Evaluation
     return [
