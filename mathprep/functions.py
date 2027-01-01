@@ -192,16 +192,3 @@ def new_problem(level: int, rng: random.Random) -> Evaluation | Composition:
             return Composition(f, g, x)
 
     raise ValueError(f"Unknown level: {level}")
-
-
-if __name__ == "__main__":
-    import random
-    # Quick smoke test
-    rng = random.Random(0)
-    p1 = new_problem(1, rng)
-    print("Level 1:", p1)
-    p2 = new_problem(2, rng)
-    print("Level 2:", p2)
-    print("Solve level 2:")
-    for s in solve(p2):
-        print(f"  {s.instruction} {s.result}")
