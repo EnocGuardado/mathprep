@@ -54,9 +54,6 @@ For composition (level 2), work it out a second time and look closely at the sig
     f(x) = 2x + 1, g(x) = x^2 - 3. Check f(g(2)) = 3:
     g(2) = 2^2 - 3 = 1, then f(1) = 2(1) + 1 = 3    Matches.
 
-Notice that the order matters: for the same functions, `f(g(2)) = 3` but `g(f(2))` is different:
-    f(2) = 2(2) + 1 = 5, then g(5) = 5^2 - 3 = 22, so g(f(2)) = 22.
-
 For inverse, put your `x` into the original function.
 
     f(x) = 3x - 5. Check f^-1(7) = 4:
