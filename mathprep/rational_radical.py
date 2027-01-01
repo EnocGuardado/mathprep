@@ -74,7 +74,7 @@ class RadicalBothSides:
         except ValueError as err:
             raise ValueError("quadratic has no real roots") from err
 
-        if len(roots) != 2 or roots[0] == roots[1]:
+        if roots[0] == roots[1]:
             raise ValueError("quadratic does not have two distinct roots")
 
         if any(r.denominator != 1 for r in roots):
