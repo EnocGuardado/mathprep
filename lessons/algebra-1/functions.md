@@ -9,7 +9,7 @@ When you put a number into a function, write it in brackets. This keeps the sign
     f(x) = x^2. Find f(-2).
     f(-2) = (-2)^2 = 4     The brackets make it (-2) squared.
 
-    f(-2) = -2^2 = -4      Without brackets, the square happens first, then the minus.
+    f(-2) = -2^2 = -4      **Mistake**: without brackets, -2^2 means -(2^2) = -4, which is not f(-2).
 
 ## Level 1: Evaluate a function
 
