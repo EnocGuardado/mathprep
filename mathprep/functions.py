@@ -109,7 +109,7 @@ def solve(problem: Evaluation) -> list[Step]:
     
     steps.append(Step(f"Substitute {problem.x} for x.", problem.substituted()))
 
-    # Step 2: Evaluate powers and products
+    
     steps.append(Step("Work out the powers and products.", problem.simplified()))
 
     # Step 3: Final answer
