@@ -124,26 +124,6 @@ class Composition:
         """Return f(g(x)) evaluated numerically."""
         return self.f.evaluate(self.g.evaluate(self.x))
 
-    """Represent a function evaluation problem: f(x) = polynomial. Find f(x_value)."""
-
-    f: Polynomial
-    x: int
-
-    def __str__(self) -> str:
-        return f"f(x) = {self.f}. Find f({self.x})."
-
-    def substituted(self) -> str:
-        """Return the expression with x substituted, e.g., 2(2)^2 + 3(2) + 1."""
-        return _format_evaluated(self.f.a, self.f.b, self.f.c, self.x)
-
-    def simplified(self) -> str:
-        """Return the simplified expression after evaluating powers, e.g., 8 + 6 + 1."""
-        return _format_simplified(self.f.a, self.f.b, self.f.c, self.x)
-
-    def answer(self) -> int:
-        """Return the final numeric answer."""
-        return self.f.evaluate(self.x)
-
 
 @dataclass(frozen=True)
 class Step:
@@ -157,20 +137,22 @@ def solve(problem: Evaluation) -> list[Step]:
 
     if isinstance(problem, Composition):
         # Step 1: Substitute x in g
-        steps.append(Step(f"Start inside: substitute {problem.x} for x in g(x).", problem.inner_substituted()))
+        steps.append(
+            Step(f"Start inside: substitute {problem.x} for x in g(x).", problem.inner_substituted())
+        )
 
         # Step 2: Evaluate g(x)
         steps.append(Step("Work out g(x).", str(problem.inner_evaluated())))
 
         # Step 3: Substitute g(x) into f
-        steps.append(Step(f"Substitute {problem.inner_evaluated()} for x in f(x).", problem.outer_substituted()))
+        steps.append(
+            Step(f"Substitute {problem.inner_evaluated()} for x in f(x).", problem.outer_substituted())
+        )
 
         # Step 4: Evaluate f(g(x))
         steps.append(Step("Work out f(g(x)).", str(problem.answer())))
-
     else:
         # Original Evaluation logic
-        
         steps.append(Step(f"Substitute {problem.x} for x.", problem.substituted()))
 
         # Step 2: Evaluate powers and products
@@ -185,14 +167,6 @@ def solve(problem: Evaluation) -> list[Step]:
 LEVELS = {
     1: "Evaluate a function",
     2: "Compose two functions",
-
-    1: "Evaluate a function",
-    2: "Compose two functions",
-
-    1: "Evaluate a function",
-    2: "Compose two functions",
-
-    1: "Evaluate a function",
 }
 
 
@@ -221,16 +195,14 @@ def new_problem(level: int, rng: random.Random):
                 return Evaluation(f, x)
 
     if level == 2:
-        # f is linear (a != 0, b != 0), g has an x^2 term (a_g != 0)
+        # f is linear (0*x^2 + b*x + c), g has an x^2 term (a_g != 0)
         # x is never 0, g(x) and answer are between -100 and 100
         while True:
-            # g has an x^2 term, so g.a != 0; g.b can be anything, g.c anything
+            # g has an x^2 term, so g.a != 0
             ag = _nonzero(rng, 5)  # non-zero, will be x^2 term
             bg = rng.randint(-5, 5)
             cg = rng.randint(-5, 5)
-            # f is linear: f(x) = a_f * x + b_f  (no x^2 term, so a_f for linear is coefficient of x)
-            # We'll represent linear as Polynomial with a=0, b=coefficient, c=constant
-            af = rng.randint(-5, 5)
+            # f is linear: f(x) = b_f * x + c_f  (a=0, no x^2 term)
             bf = _nonzero(rng, 5)  # non-zero linear coefficient
             cff = rng.randint(-5, 5)
             x = _nonzero(rng, 5)
@@ -253,3 +225,17 @@ def new_problem(level: int, rng: random.Random):
             # Ensure between -100 and 100 for g(x) and answer (checked above)
 
             return Composition(f, g, x)
+
+
+if __name__ == "__main__":
+    import random
+    import unittest
+    # Quick smoke test
+    rng = random.Random(0)
+    p1 = new_problem(1, rng)
+    print("Level 1:", p1)
+    p2 = new_problem(2, rng)
+    print("Level 2:", p2)
+    print("Solve level 2:")
+    for s in solve(p2):
+        print(f"  {s.instruction} {s.result}")
