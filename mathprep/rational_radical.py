@@ -88,14 +88,10 @@ def new_problem(level: int, rng: random.Random) -> Rational:
             b = _nonzero(rng, 10)
             c = _nonzero_not_one(rng, 5)
 
-            # Check that denominator is not zero at the answer
             if x + b == 0:
                 continue
 
             a = c * (x + b)
-
-            # Check the answer is correct
-            if a // c - b == x:
-                return Rational(a, b, c)
+            return Rational(a, b, c)
 
     raise ValueError(f"Unknown level: {level}")
