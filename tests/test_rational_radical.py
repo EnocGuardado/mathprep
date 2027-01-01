@@ -319,8 +319,10 @@ class NewProblemLevel3Test(unittest.TestCase):
             # The false solution should make the equation false
             self.assertNotEqual((false_sol + prob.b) ** 0.5, false_sol + prob.d)
 
-            # Verify the steps produce the correct answer
-            self.assertEqual(str(ans), steps[-1].result.split("=")[1].strip())
+            # Verify the steps produce the correct answer (last step is check of true solution)
+            # Format: "sqrt(...) = ... and ... = ..., so x = ans"
+            last_step = steps[-1].result
+            self.assertTrue(last_step.endswith(f"so x = {ans}"), f"Last step doesn't end with 'so x = {ans}': {last_step}")
 
 
 class UnknownLevelTest(unittest.TestCase):
