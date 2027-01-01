@@ -201,24 +201,55 @@ def _nonzero(rng: random.Random, limit: int) -> int:
     return rng.choice([-1, 1]) * rng.randint(1, limit)
 
 
-def new_problem(level: int, rng: random.Random) -> Evaluation:
-    """Generate a random evaluation problem.
+def new_problem(level: int, rng: random.Random):
+    """Generate a random problem.
 
-    Every problem has an x^2 term (a != 0) and a linear term (b != 0).
-    x is never 0.
-    The answer is between -100 and 100.
+    Level 1: evaluate a function f(x) at a given x.
+    Level 2: compose two functions f(g(x)) and evaluate.
     """
-    if level != 1:
-        raise ValueError(f"unknown level: {level}")
+    if level == 1:
+        while True:
+            a = _nonzero(rng, 5)
+            b = _nonzero(rng, 5)
+            c = rng.randint(-5, 5)
+            x = _nonzero(rng, 5)
 
-    while True:
-        a = _nonzero(rng, 5)
-        b = _nonzero(rng, 5)
-        c = rng.randint(-5, 5)
-        x = _nonzero(rng, 5)
+            f = Polynomial(a, b, c)
+            ans = f.evaluate(x)
 
-        f = Polynomial(a, b, c)
-        ans = f.evaluate(x)
+            if -100 <= ans <= 100:
+                return Evaluation(f, x)
 
-        if -100 <= ans <= 100:
-            return Evaluation(f, x)
+    if level == 2:
+        # f is linear (a != 0, b != 0), g has an x^2 term (a_g != 0)
+        # x is never 0, g(x) and answer are between -100 and 100
+        while True:
+            # g has an x^2 term, so g.a != 0; g.b can be anything, g.c anything
+            ag = _nonzero(rng, 5)  # non-zero, will be x^2 term
+            bg = rng.randint(-5, 5)
+            cg = rng.randint(-5, 5)
+            # f is linear: f(x) = a_f * x + b_f  (no x^2 term, so a_f for linear is coefficient of x)
+            # We'll represent linear as Polynomial with a=0, b=coefficient, c=constant
+            af = rng.randint(-5, 5)
+            bf = _nonzero(rng, 5)  # non-zero linear coefficient
+            cff = rng.randint(-5, 5)
+            x = _nonzero(rng, 5)
+
+            g = Polynomial(ag, bg, cg)
+            f = Polynomial(0, bf, cff)  # linear: 0*x^2 + bf*x + cff
+
+            # Evaluate g(x) first, then f(g(x))
+            gx = g.evaluate(x)
+            fgx = f.evaluate(gx)
+
+            # Check limits: g(x) and answer between -100 and 100
+            if not (-100 <= gx <= 100):
+                continue
+            if not (-100 <= fgx <= 100):
+                continue
+
+            # Ensure g has an x^2 term (ag != 0 already) and f is linear (a=0)
+            # Ensure x is never 0 (already)
+            # Ensure between -100 and 100 for g(x) and answer (checked above)
+
+            return Composition(f, g, x)
