@@ -4,7 +4,6 @@ import random
 import unittest
 
 from mathprep.rational_radical import LEVELS, Radical, RadicalBothSides, Rational, new_problem, solve
-from mathprep.quadratics import Quadratic
 
 
 class RationalStrTest(unittest.TestCase):
