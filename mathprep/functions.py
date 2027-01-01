@@ -123,6 +123,9 @@ LEVELS = {
     2: "Compose two functions",
 
     1: "Evaluate a function",
+    2: "Compose two functions",
+
+    1: "Evaluate a function",
 }
 
 
