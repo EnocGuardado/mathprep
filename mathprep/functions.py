@@ -5,12 +5,6 @@ from dataclasses import dataclass
 
 
 def _format_terms(terms: list[tuple[int, str]], **fmt_kwargs) -> str:
-    """Join terms with their signs into a string.
-
-    Each term is (coefficient, format_string) where format_string contains {value}
-    and optionally other keys provided in fmt_kwargs.
-    The coefficient determines the sign and whether the term is shown.
-    """
     parts = []
     for coeff, fmt in terms:
         if coeff == 0:
@@ -30,7 +24,6 @@ def _format_terms(terms: list[tuple[int, str]], **fmt_kwargs) -> str:
 
 
 def _format_polynomial(a: int, b: int, c: int) -> str:
-    """Write ax^2 + bx + c in textbook style, leaving out zeros and ones."""
     return _format_terms([
         (a, "{value}x^2" if abs(a) != 1 else "x^2"),
         (b, "{value}x" if abs(b) != 1 else "x"),
@@ -39,7 +32,6 @@ def _format_polynomial(a: int, b: int, c: int) -> str:
 
 
 def _format_evaluated(a: int, b: int, c: int, x: int) -> str:
-    """Write the polynomial with x substituted, e.g., 2(2)^2 + 3(2) + 1."""
     return _format_terms([
         (a, "{value}({x})^2" if abs(a) != 1 else "({x})^2"),
         (b, "{value}({x})" if abs(b) != 1 else "({x})"),
@@ -48,7 +40,6 @@ def _format_evaluated(a: int, b: int, c: int, x: int) -> str:
 
 
 def _format_simplified(a: int, b: int, c: int, x: int) -> str:
-    """Write the simplified expression after evaluating powers, e.g., 8 + 6 + 1."""
     x2 = x * x
     return _format_terms([
         (a * x2, "{value}"),
