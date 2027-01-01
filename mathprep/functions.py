@@ -39,6 +39,7 @@ def _format_polynomial(a: int, b: int, c: int) -> str:
 
 
 def _format_evaluated(a: int, b: int, c: int, x: int) -> str:
+    """Write the polynomial with x substituted, e.g., 2(2)^2 + 3(2) + 1."""
     return _format_terms([
         (a, "{value}({x})^2" if abs(a) != 1 else "({x})^2"),
         (b, "{value}({x})" if abs(b) != 1 else "({x})"),
