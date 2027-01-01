@@ -46,43 +46,48 @@ class SolveTest(unittest.TestCase):
         eval1 = Evaluation(Polynomial(2, 3, 1), 2)
         steps = solve(eval1)
 
-        self.assertEqual(3, len(steps))
-        self.assertEqual("Substitute x.", steps[0].instruction)
-        self.assertEqual("2(2)^2 + 3(2) + 1", steps[0].result)
-        self.assertEqual("Evaluate powers.", steps[1].instruction)
-        self.assertEqual("8 + 6 + 1", steps[1].result)
-        self.assertEqual("Add.", steps[2].instruction)
-        self.assertEqual("15", steps[2].result)
+        expected = [
+            ("Substitute 2 for x.", "2(2)^2 + 3(2) + 1"),
+            ("Work out the powers and products.", "8 + 6 + 1"),
+            ("Add and subtract from left to right.", "15"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
 
     def test_quadratic_negative_x(self):
         # f(x) = 2x^2 - x + 1. Find f(-2).
         eval2 = Evaluation(Polynomial(2, -1, 1), -2)
         steps = solve(eval2)
 
-        self.assertEqual(3, len(steps))
-        self.assertEqual("2(-2)^2 - (-2) + 1", steps[0].result)
-        self.assertEqual("8 + 2 + 1", steps[1].result)
-        self.assertEqual("11", steps[2].result)
+        expected = [
+            ("Substitute -2 for x.", "2(-2)^2 - (-2) + 1"),
+            ("Work out the powers and products.", "8 + 2 + 1"),
+            ("Add and subtract from left to right.", "11"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
 
     def test_negative_leading_coefficient(self):
         # f(x) = -x^2 + 4x. Find f(3).
         eval3 = Evaluation(Polynomial(-1, 4, 0), 3)
         steps = solve(eval3)
 
-        self.assertEqual(3, len(steps))
-        self.assertEqual("-(3)^2 + 4(3)", steps[0].result)
-        self.assertEqual("-9 + 12", steps[1].result)
-        self.assertEqual("3", steps[2].result)
+        expected = [
+            ("Substitute 3 for x.", "-(3)^2 + 4(3)"),
+            ("Work out the powers and products.", "-9 + 12"),
+            ("Add and subtract from left to right.", "3"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
 
     def test_linear(self):
         # f(x) = 3x - 5. Find f(1).
         eval4 = Evaluation(Polynomial(0, 3, -5), 1)
         steps = solve(eval4)
 
-        self.assertEqual(3, len(steps))
-        self.assertEqual("3(1) - 5", steps[0].result)
-        self.assertEqual("3 - 5", steps[1].result)
-        self.assertEqual("-2", steps[2].result)
+        expected = [
+            ("Substitute 1 for x.", "3(1) - 5"),
+            ("Work out the powers and products.", "3 - 5"),
+            ("Add and subtract from left to right.", "-2"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
 
 
 class NewProblemTest(unittest.TestCase):
@@ -93,6 +98,20 @@ class NewProblemTest(unittest.TestCase):
             # Must have x^2 term
             self.assertNotEqual(eval_problem.f.a, 0, "a should not be zero (must have x^2 term)")
 
+    def test_level_1_has_linear_term(self):
+        rng = random.Random(42)
+        for _ in range(200):
+            eval_problem = new_problem(1, rng)
+            # Must have x term (b != 0)
+            self.assertNotEqual(eval_problem.f.b, 0, "b should not be zero (must have x term)")
+
+    def test_level_1_x_not_zero(self):
+        rng = random.Random(42)
+        for _ in range(200):
+            eval_problem = new_problem(1, rng)
+            # x is never 0
+            self.assertNotEqual(eval_problem.x, 0, "x should not be zero")
+
     def test_level_1_answer_in_range(self):
         rng = random.Random(42)
         for _ in range(200):
@@ -101,32 +120,23 @@ class NewProblemTest(unittest.TestCase):
             self.assertGreaterEqual(ans, -100)
             self.assertLessEqual(ans, 100)
 
-    def test_level_1_answer_correct(self):
+    def test_level_1_solve_and_answer_correct(self):
         rng = random.Random(42)
         for _ in range(200):
             eval_problem = new_problem(1, rng)
-            # Verify answer is correct
-            expected = eval_problem.f.evaluate(eval_problem.x)
-            self.assertEqual(eval_problem.answer(), expected)
-
-    def test_level_1_solve_steps_correct(self):
-        rng = random.Random(42)
-        for _ in range(50):
-            eval_problem = new_problem(1, rng)
             steps = solve(eval_problem)
 
-            # Check the final answer matches
-            self.assertEqual(str(eval_problem.answer()), steps[2].result)
-
-            # Check the substituted expression evaluates to the answer.
-            # We can't easily parse the substituted expression, but we can verify
-            # the answer is consistent.
+            # Compute expected answer directly in the test
             expected = (
                 eval_problem.f.a * eval_problem.x * eval_problem.x
                 + eval_problem.f.b * eval_problem.x
                 + eval_problem.f.c
             )
-            self.assertEqual(expected, eval_problem.answer())
+
+            # The last step result should match the computed answer
+            self.assertEqual(str(expected), steps[2].result)
+            # Also verify it matches the problem's answer method
+            self.assertEqual(eval_problem.answer(), expected)
 
 
 if __name__ == "__main__":
