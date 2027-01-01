@@ -5,9 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from mathprep.functions import LEVELS as FUNC_LEVELS
-from mathprep.functions import Composition
-from mathprep.functions import Evaluation
-from mathprep.functions import Inverse
+from mathprep.functions import Composition, Evaluation, Inverse
 from mathprep.functions import new_problem as new_function_problem
 from mathprep.inequalities import LEVELS as INEQ_LEVELS
 from mathprep.inequalities import Inequality
