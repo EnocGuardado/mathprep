@@ -1,6 +1,7 @@
 import unittest
 from fractions import Fraction
 
+from mathprep.functions import Composition, Evaluation, Inverse, Polynomial
 from mathprep.inequalities import Inequality
 from mathprep.linear import Equation
 from mathprep.practice import Practice, parse_answer, parse_inequality, parse_quadratic, parse_system
