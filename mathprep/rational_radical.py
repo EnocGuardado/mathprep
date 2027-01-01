@@ -206,7 +206,6 @@ def solve(problem: Rational | Radical | RadicalBothSides) -> list[Step]:
         false_lhs_str = f"sqrt({false_lhs}) = {int(false_lhs**0.5)}"
     else:
         false_lhs_str = f"sqrt({false_lhs}) (undefined)"
-    false_rhs_str = str(false_rhs)
     step6_instr = f"Check x = {false_sol} in the original equation."
     step6_result = f"{false_lhs_str}, but {false_sol} + {problem.d} = {false_rhs}, so x = {false_sol} is not a solution"
 
@@ -214,7 +213,6 @@ def solve(problem: Rational | Radical | RadicalBothSides) -> list[Step]:
     true_lhs = true_sol + problem.b
     true_rhs = true_sol + problem.d
     true_lhs_str = f"sqrt({true_lhs}) = {int(true_lhs**0.5)}"
-    true_rhs_str = str(true_rhs)
     step7_instr = f"Check x = {true_sol} in the original equation."
     step7_result = f"{true_lhs_str} and {true_sol} + {problem.d} = {true_rhs}, so x = {true_sol}"
 
