@@ -33,7 +33,7 @@ class Unit:
     slug: str
     name: str
     levels: dict[int, str]
-    new_problem: Callable[[int, "random.Random"], "Equation"]
+    new_problem: Callable[[int, "random.Random"], Problem]
     answer_label: str = "x ="
 
 
