@@ -293,6 +293,17 @@ class WebUnitsTest(unittest.TestCase):
             [
                 f"Hint: {steps[0].instruction}",
                 f"That gives {steps[0].result}. Next: {steps[1].instruction}",
+                f"That gives {steps[1].result}. Next: {steps[2].instruction}",
+            ],
+            self.messages(self.page()),
+        )
+
+        self.client.post("/help", follow_redirects=False)
+        self.assertEqual(
+            [
+                f"Hint: {steps[0].instruction}",
+                f"That gives {steps[0].result}. Next: {steps[1].instruction}",
+                f"That gives {steps[1].result}. Next: {steps[2].instruction}",
                 f"That gives {steps[-1].result}.",
             ],
             self.messages(self.page()),
