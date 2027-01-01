@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 def _format_terms(terms: list[tuple[int, str]], **fmt_kwargs) -> str:
     """Join terms with their signs into a string.
-    
+
     Each term is (coefficient, format_string) where format_string contains {value}
     and optionally other keys provided in fmt_kwargs.
     The coefficient determines the sign and whether the term is shown.
