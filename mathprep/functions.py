@@ -50,8 +50,6 @@ def _format_simplified(a: int, b: int, c: int, x: int) -> str:
 
 @dataclass(frozen=True)
 class Polynomial:
-    """Represent a polynomial ax^2 + bx + c."""
-
     a: int
     b: int
     c: int
@@ -60,14 +58,11 @@ class Polynomial:
         return _format_polynomial(self.a, self.b, self.c)
 
     def evaluate(self, x: int) -> int:
-        """Evaluate the polynomial at x."""
         return self.a * x * x + self.b * x + self.c
 
 
 @dataclass(frozen=True)
 class Evaluation:
-    """Represent a function evaluation problem: f(x) = polynomial. Find f(x_value)."""
-
     f: Polynomial
     x: int
 
@@ -75,22 +70,17 @@ class Evaluation:
         return f"f(x) = {self.f}. Find f({self.x})."
 
     def substituted(self) -> str:
-        """Return the expression with x substituted, e.g., 2(2)^2 + 3(2) + 1."""
         return _format_evaluated(self.f.a, self.f.b, self.f.c, self.x)
 
     def simplified(self) -> str:
-        """Return the simplified expression after evaluating powers, e.g., 8 + 6 + 1."""
         return _format_simplified(self.f.a, self.f.b, self.f.c, self.x)
 
     def answer(self) -> int:
-        """Return the final numeric answer."""
         return self.f.evaluate(self.x)
 
 
 @dataclass(frozen=True)
 class Composition:
-    """Represent a composition problem: f(g(x))."""
-
     f: Polynomial
     g: Polynomial
     x: int
@@ -99,37 +89,29 @@ class Composition:
         return f"f(x) = {self.f}, g(x) = {self.g}. Find f(g({self.x}))."
 
     def inner_substituted(self) -> str:
-        """Return g(x) with x substituted, e.g., (2)^2 - 3."""
         return _format_evaluated(self.g.a, self.g.b, self.g.c, self.x)
 
     def inner_substituted_labeled(self) -> str:
-        """Return g(x) with x substituted and labeled, e.g., g(2) = (2)^2 - 3."""
         return f"g({self.x}) = {self.inner_substituted()}"
 
     def inner_evaluated(self) -> int:
-        """Return g(x) evaluated numerically."""
         return self.g.evaluate(self.x)
 
     def inner_evaluated_labeled(self) -> str:
-        """Return g(x) evaluated numerically and labeled, e.g., g(2) = 1."""
         return f"g({self.x}) = {self.inner_evaluated()}"
 
     def outer_substituted(self) -> str:
-        """Return f(y) with y substituted by inner value."""
         y = self.inner_evaluated()
         return _format_evaluated(self.f.a, self.f.b, self.f.c, y)
 
     def outer_substituted_labeled(self) -> str:
-        """Return f(y) with y substituted by inner value and labeled, e.g., f(1) = 2(1) + 1."""
         y = self.inner_evaluated()
         return f"f({y}) = {self.outer_substituted()}"
 
     def answer(self) -> int:
-        """Return f(g(x)) evaluated numerically."""
         return self.f.evaluate(self.g.evaluate(self.x))
 
     def answer_labeled(self) -> str:
-        """Return the final answer labeled, e.g., f(1) = 3."""
         y = self.inner_evaluated()
         return f"f({y}) = {self.answer()}"
 
