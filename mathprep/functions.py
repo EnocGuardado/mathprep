@@ -173,7 +173,7 @@ def solve(problem: Evaluation | Composition | Inverse) -> list[Step]:
         y = problem.y
 
         rhs = y - c
-        x = rhs // b
+        x = problem.answer()
 
         return [
             Step(
