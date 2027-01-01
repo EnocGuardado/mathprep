@@ -87,21 +87,11 @@ def _format_simplified(a: int, b: int, c: int, x: int) -> str:
     # x^2 term
     if a != 0:
         val = a * x2
-        if a == 1:
-            parts.append(str(val))
-        elif a == -1:
-            parts.append(f"-{abs(val)}")
-        else:
-            parts.append(str(val))
+        parts.append(str(val))
     # x term
     if b != 0:
         val = b * x
-        if b == 1:
-            term = str(val)
-        elif b == -1:
-            term = f"-{abs(val)}"
-        else:
-            term = str(val)
+        term = str(val)
         if parts:
             if val >= 0:
                 parts.append(f"+ {term}")
