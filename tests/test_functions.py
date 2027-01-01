@@ -118,10 +118,14 @@ class NewProblemTest(unittest.TestCase):
             # Check the final answer matches
             self.assertEqual(str(eval_problem.answer()), steps[2].result)
 
-            # Check the substituted expression evaluates to the answer
+            # Check the substituted expression evaluates to the answer.
             # We can't easily parse the substituted expression, but we can verify
-            # the answer is consistent
-            expected = eval_problem.f.a * eval_problem.x * eval_problem.x + eval_problem.f.b * eval_problem.x + eval_problem.f.c
+            # the answer is consistent.
+            expected = (
+                eval_problem.f.a * eval_problem.x * eval_problem.x
+                + eval_problem.f.b * eval_problem.x
+                + eval_problem.f.c
+            )
             self.assertEqual(expected, eval_problem.answer())
 
 
