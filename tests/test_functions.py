@@ -3,7 +3,7 @@
 import random
 import unittest
 
-from mathprep.functions import Evaluation, Polynomial, new_problem, solve
+from mathprep.functions import Composition, Evaluation, Polynomial, new_problem, solve
 
 
 class PolynomialStrTest(unittest.TestCase):
