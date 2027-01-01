@@ -3,6 +3,7 @@
 import re
 from fractions import Fraction
 
+from .functions import Composition, Evaluation, Inverse, solve as solve_function
 from .inequalities import Inequality
 from .inequalities import solve as solve_inequality
 from .linear import Equation, solve
