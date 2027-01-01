@@ -2,6 +2,7 @@
 
 import random
 import unittest
+from pathlib import Path
 
 from mathprep.functions import Composition, Evaluation, Inverse, Polynomial, new_problem, solve
 
