@@ -1,7 +1,7 @@
 """Function evaluation: problems, exact answers and solution steps."""
 
 import random
-from dataclass import dataclass
+from dataclasses import dataclass
 
 
 def _format_terms(terms: list[tuple[int, str]]) -> str:
