@@ -5,9 +5,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from mathprep.functions import LEVELS as FUNC_LEVELS
+from mathprep.functions import Composition
 from mathprep.functions import Evaluation
+from mathprep.functions import Inverse
 from mathprep.functions import new_problem as new_function_problem
 from mathprep.inequalities import LEVELS as INEQ_LEVELS
+from mathprep.inequalities import Inequality
 from mathprep.inequalities import new_problem as new_inequality_problem
 from mathprep.linear import LEVELS as EQ_LEVELS
 from mathprep.linear import Equation
@@ -19,7 +22,7 @@ from mathprep.systems import LEVELS as SYS_LEVELS
 from mathprep.systems import System
 from mathprep.systems import new_problem as new_system_problem
 
-Problem = Equation | Evaluation | Quadratic | System
+Problem = Equation | Evaluation | Composition | Inverse | Quadratic | System | Inequality
 
 
 @dataclass(frozen=True)
