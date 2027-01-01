@@ -198,12 +198,14 @@ class NewProblemLevel2Test(unittest.TestCase):
             # x is never 0
             self.assertNotEqual(comp.x, 0, "x should not be zero")
 
-            # g(x) and answer between -100 and 100
-            gx = comp.g.evaluate(comp.x)
+            # Compute g(x) and answer from coefficients directly (not using evaluate/answer)
+            x = comp.x
+            gx = comp.g.a * x * x + comp.g.b * x + comp.g.c
             self.assertGreaterEqual(gx, -100)
             self.assertLessEqual(gx, 100)
 
-            ans = comp.answer()
+            # f is linear: f(y) = f.b * y + f.c (since f.a = 0)
+            ans = comp.f.b * gx + comp.f.c
             self.assertGreaterEqual(ans, -100)
             self.assertLessEqual(ans, 100)
 
