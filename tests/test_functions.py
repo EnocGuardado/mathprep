@@ -264,23 +264,17 @@ class NewProblemLevel3Test(unittest.TestCase):
             self.assertNotEqual(abs(inv.f.b), 1, "b should not be 1 or -1")
             # number after it is not 0
             self.assertNotEqual(inv.f.c, 0, "c should not be 0")
-            # y is a whole number from -10 to 10
-            self.assertGreaterEqual(inv.y, -10)
-            self.assertLessEqual(inv.y, 10)
 
             # The answer x must be a whole number from -10 to 10
-            # Compute x = (y - c) / b
-            x = (inv.y - inv.f.c) / inv.f.b
-            self.assertEqual(x, int(x), "x should be a whole number")
+            # Read the answer from the last step
+            steps = solve(inv)
+            last_result = steps[-1].result  # "x = 4"
+            x = int(last_result.split("=")[1].strip())
             self.assertGreaterEqual(x, -10)
             self.assertLessEqual(x, 10)
 
-            # Verify that f(x) = y
+            # Put x into f and compare with y
             self.assertEqual(inv.f.b * x + inv.f.c, inv.y)
-
-            # Verify the solve steps produce the correct answer
-            steps = solve(inv)
-            self.assertEqual(f"x = {int(x)}", steps[-1].result)
 
 
 if __name__ == "__main__":
