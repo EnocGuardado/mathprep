@@ -2,7 +2,7 @@
 
 A personal math tutor: short lessons, then practice with step-by-step review. **Only Algebra 1 units exist so far; Geometry, Algebra 2, Precalculus and Calculus are planned.**
 
-**Status:** the web app runs in the homelab with four complete Algebra 1 units: linear equations, linear inequalities, systems of equations, and quadratics by factoring. Each unit has a Markdown lesson and 3 levels of generated practice with exact solution steps. Progress (finished / unaided count per level) is saved in SQLite. The AI tutor and spaced review are not built yet.
+**Status:** the web app runs in the homelab with five complete Algebra 1 units: linear equations, linear inequalities, systems of equations, quadratics by factoring, and functions. Each unit has a Markdown lesson and 3 levels of generated practice with exact solution steps. Progress (finished / unaided count per level) is saved in SQLite. The AI tutor and spaced review are not built yet.
 
 ## Try it
 
