@@ -149,26 +149,33 @@ class Step:
     result: str
 
 
-def solve(problem: Evaluation) -> list[Step]:
-    """Solve a function evaluation problem, returning the ordered steps."""
+def solve(problem: Evaluation | Composition) -> list[Step]:
+    """Solve a function evaluation or composition problem, returning the ordered steps."""
     steps: list[Step] = []
 
     if isinstance(problem, Composition):
         # Step 1: Substitute x in g
         steps.append(
-            Step(f"Start inside: substitute {problem.x} for x in g(x).", problem.inner_substituted())
+            Step(
+                f"Start inside: substitute {problem.x} for x in g(x).",
+                problem.inner_substituted_labeled(),
+            )
         )
 
         # Step 2: Evaluate g(x)
-        steps.append(Step("Work out g(x).", str(problem.inner_evaluated())))
+        steps.append(Step("Work out g(x).", problem.inner_evaluated_labeled()))
 
         # Step 3: Substitute g(x) into f
+        y = problem.inner_evaluated()
         steps.append(
-            Step(f"Substitute {problem.inner_evaluated()} for x in f(x).", problem.outer_substituted())
+            Step(
+                f"Substitute {y} for x in f(x).",
+                problem.outer_substituted_labeled(),
+            )
         )
 
         # Step 4: Evaluate f(g(x))
-        steps.append(Step("Work out f(g(x)).", str(problem.answer())))
+        steps.append(Step(f"Work out f({y}).", problem.answer_labeled()))
     else:
         # Original Evaluation logic
         steps.append(Step(f"Substitute {problem.x} for x.", problem.substituted()))
