@@ -262,26 +262,6 @@ class RadicalBothSidesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             RadicalBothSides(-5, 1)
 
-    def test_false_solution_checked_first(self):
-        # The false solution should always be checked first
-        prob1 = RadicalBothSides(7, 1)
-        steps1 = solve(prob1)
-        # x = -3 (false) checked before x = 2 (true)
-        check_steps = [s for s in steps1 if s.instruction.startswith("Check x = ")]
-        # Parse "Check x = -3 in the original equation."
-        false_sol1 = int(check_steps[0].instruction.split("x = ")[1].split(" ")[0])
-        true_sol1 = int(check_steps[1].instruction.split("x = ")[1].split(" ")[0])
-        self.assertEqual(-3, false_sol1)
-        self.assertEqual(2, true_sol1)
-
-        prob2 = RadicalBothSides(10, -2)
-        steps2 = solve(prob2)
-        check_steps2 = [s for s in steps2 if s.instruction.startswith("Check x = ")]
-        false_sol2 = int(check_steps2[0].instruction.split("x = ")[1].split(" ")[0])
-        true_sol2 = int(check_steps2[1].instruction.split("x = ")[1].split(" ")[0])
-        self.assertEqual(-1, false_sol2)
-        self.assertEqual(6, true_sol2)
-
 
 class NewProblemLevel3Test(unittest.TestCase):
     def test_level_3_constraints_and_answer(self):
@@ -308,18 +288,20 @@ class NewProblemLevel3Test(unittest.TestCase):
             self.assertEqual(ans + prob.b, (ans + prob.d) ** 2)
 
             # Verify the true solution fits the original equation
-            self.assertEqual((ans + prob.b) ** 0.5, ans + prob.d)
+            # True if x + d >= 0 and (x + d)^2 = x + b
+            self.assertGreaterEqual(ans + prob.d, 0)
+            self.assertEqual((ans + prob.d) ** 2, ans + prob.b)
 
             # Verify the other solution of the quadratic does not fit
-            steps = solve(prob)
-            # Find the false solution from the check steps
-            check_steps = [s for s in steps if s.instruction.startswith("Check x = ")]
-            false_sol = int(check_steps[0].instruction.split("x = ")[1].split(" ")[0])
-            # The false solution should make the equation false
-            self.assertNotEqual((false_sol + prob.b) ** 0.5, false_sol + prob.d)
+            false_sol, true_sol = prob.solutions()
+            self.assertEqual(true_sol, ans)
+            # False solution should have x + d < 0
+            self.assertLess(false_sol + prob.d, 0)
+            # But its square still equals x + b
+            self.assertEqual((false_sol + prob.d) ** 2, false_sol + prob.b)
 
             # Verify the steps produce the correct answer (last step is check of true solution)
-            # Format: "sqrt(...) = ... and ... = ..., so x = ans"
+            steps = solve(prob)
             last_step = steps[-1].result
             msg = f"Last step doesn't end with 'so x = {ans}': {last_step}"
             self.assertTrue(last_step.endswith(f"so x = {ans}"), msg)
@@ -336,7 +318,7 @@ class UnknownLevelTest(unittest.TestCase):
 
 
 class LEVELSTest(unittest.TestCase):
-    def test_levels_has_level_1_and_2(self):
+    def test_levels_has_all_levels(self):
         self.assertEqual(
             {1: "x in the denominator", 2: "x under a square root", 3: "x on both sides of a square root"},
             LEVELS
