@@ -139,5 +139,78 @@ class NewProblemTest(unittest.TestCase):
             self.assertEqual(eval_problem.answer(), expected)
 
 
+class CompositionStrTest(unittest.TestCase):
+    def test_str_representation(self):
+        comp = Composition(Polynomial(0, 2, 1), Polynomial(1, 0, -3), 2)
+        self.assertEqual(
+            "f(x) = 2x + 1, g(x) = x^2 - 3. Find f(g(2)).",
+            str(comp),
+        )
+
+        comp2 = Composition(Polynomial(0, -1, 4), Polynomial(1, -5, 0), 3)
+        self.assertEqual(
+            "f(x) = -x + 4, g(x) = x^2 - 5x. Find f(g(3)).",
+            str(comp2),
+        )
+
+
+class SolveCompositionTest(unittest.TestCase):
+    def test_f_2x_plus_1_g_x2_minus_3_at_2(self):
+        # f(x) = 2x + 1, g(x) = x^2 - 3. Find f(g(2)).
+        comp = Composition(Polynomial(0, 2, 1), Polynomial(1, 0, -3), 2)
+        steps = solve(comp)
+
+        expected = [
+            ("Start inside: substitute 2 for x in g(x).", "g(2) = (2)^2 - 3"),
+            ("Work out g(2).", "g(2) = 1"),
+            ("Substitute 1 for x in f(x).", "f(1) = 2(1) + 1"),
+            ("Work out f(1).", "3"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
+
+    def test_f_minus_x_plus_4_g_x2_minus_5x_at_3(self):
+        # f(x) = -x + 4, g(x) = x^2 - 5x. Find f(g(3)).
+        comp = Composition(Polynomial(0, -1, 4), Polynomial(1, -5, 0), 3)
+        steps = solve(comp)
+
+        expected = [
+            ("Start inside: substitute 3 for x in g(x).", "g(3) = (3)^2 - 5(3)"),
+            ("Work out g(3).", "g(3) = -6"),
+            ("Substitute -6 for x in f(x).", "f(-6) = -(-6) + 4"),
+            ("Work out f(-6).", "10"),
+        ]
+        self.assertEqual(expected, [(s.instruction, s.result) for s in steps])
+
+
+class NewProblemLevel2Test(unittest.TestCase):
+    def test_level_2_constraints_and_answer(self):
+        rng = random.Random(123)
+        for _ in range(200):
+            comp = new_problem(2, rng)
+
+            # f is linear (a=0)
+            self.assertEqual(comp.f.a, 0, "f should be linear (a=0)")
+            self.assertNotEqual(comp.f.b, 0, "f should have non-zero linear coefficient")
+
+            # g has an x^2 term (a != 0)
+            self.assertNotEqual(comp.g.a, 0, "g should have x^2 term (a != 0)")
+
+            # x is never 0
+            self.assertNotEqual(comp.x, 0, "x should not be zero")
+
+            # g(x) and answer between -100 and 100
+            gx = comp.g.evaluate(comp.x)
+            self.assertGreaterEqual(gx, -100)
+            self.assertLessEqual(gx, 100)
+
+            ans = comp.answer()
+            self.assertGreaterEqual(ans, -100)
+            self.assertLessEqual(ans, 100)
+
+            # Verify the solve steps produce the correct answer
+            steps = solve(comp)
+            self.assertEqual(str(ans), steps[-1].result)
+
+
 if __name__ == "__main__":
     unittest.main()
