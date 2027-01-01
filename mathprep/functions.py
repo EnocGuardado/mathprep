@@ -98,6 +98,8 @@ class Evaluation:
 
 @dataclass(frozen=True)
 class Composition:
+    """Represent a function composition problem: f(x), g(x) = polynomials. Find f(g(x_value))."""
+
     f: Polynomial
     g: Polynomial
     x: int
@@ -106,25 +108,21 @@ class Composition:
         return f"f(x) = {self.f}, g(x) = {self.g}. Find f(g({self.x}))."
 
     def inner_substituted(self) -> str:
+        """Return g(x) with x substituted, e.g., (2)^2 - 3."""
         return _format_evaluated(self.g.a, self.g.b, self.g.c, self.x)
 
-    # Removed: inner_substituted_labeled - moved to solve
-
     def inner_evaluated(self) -> int:
+        """Return g(x) evaluated at x."""
         return self.g.evaluate(self.x)
 
-    # Removed: inner_evaluated_labeled - moved to solve
-
     def outer_substituted(self) -> str:
+        """Return f(y) with y = g(x) substituted."""
         y = self.inner_evaluated()
         return _format_evaluated(self.f.a, self.f.b, self.f.c, y)
 
-    # Removed: outer_substituted_labeled - moved to solve
-
     def answer(self) -> int:
+        """Return f(g(x)) evaluated."""
         return self.f.evaluate(self.g.evaluate(self.x))
-
-    # Removed: answer_labeled - moved to solve
 
 
 @dataclass(frozen=True)
