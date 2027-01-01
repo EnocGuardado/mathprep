@@ -1,114 +1,59 @@
 """Function evaluation: problems, exact answers and solution steps."""
 
 import random
-from dataclasses import dataclass
+from dataclass import dataclass
+
+
+def _format_terms(terms: list[tuple[int, str]]) -> str:
+    """Join terms with their signs into a string.
+    
+    Each term is (coefficient, format_string) where format_string contains {value}.
+    The coefficient determines the sign and whether the term is shown.
+    """
+    parts = []
+    for coeff, fmt in terms:
+        if coeff == 0:
+            continue
+        value = fmt.format(value=abs(coeff))
+        if not parts:
+            if coeff < 0:
+                parts.append(f"-{value}")
+            else:
+                parts.append(value)
+        else:
+            if coeff < 0:
+                parts.append(f"- {value}")
+            else:
+                parts.append(f"+ {value}")
+    return " ".join(parts) if parts else "0"
 
 
 def _format_polynomial(a: int, b: int, c: int) -> str:
     """Write ax^2 + bx + c in textbook style, leaving out zeros and ones."""
-    parts = []
-    # x^2 term
-    if a != 0:
-        if a == 1:
-            parts.append("x^2")
-        elif a == -1:
-            parts.append("-x^2")
-        else:
-            parts.append(f"{a}x^2")
-    # x term
-    if b != 0:
-        if b == 1:
-            term = "x"
-        elif b == -1:
-            term = "-x"
-        else:
-            term = f"{b}x"
-        if parts:
-            if b > 0:
-                parts.append(f"+ {term}")
-            else:
-                parts.append(f"- {term.lstrip('-')}")
-        else:
-            parts.append(term)
-    # constant term
-    if c != 0:
-        if parts:
-            if c > 0:
-                parts.append(f"+ {c}")
-            else:
-                parts.append(f"- {abs(c)}")
-        else:
-            parts.append(str(c))
-    return " ".join(parts) if parts else "0"
+    return _format_terms([
+        (a, "{value}x^2" if abs(a) != 1 else "x^2"),
+        (b, "{value}x" if abs(b) != 1 else "x"),
+        (c, "{value}"),
+    ])
 
 
 def _format_evaluated(a: int, b: int, c: int, x: int) -> str:
     """Write the polynomial with x substituted, e.g., 2(2)^2 + 3(2) + 1."""
-    parts = []
-    # x^2 term
-    if a != 0:
-        if a == 1:
-            parts.append(f"({x})^2")
-        elif a == -1:
-            parts.append(f"-({x})^2")
-        else:
-            parts.append(f"{a}({x})^2")
-    # x term
-    if b != 0:
-        if b == 1:
-            term = f"({x})"
-        elif b == -1:
-            term = f"-({x})"
-        else:
-            term = f"{b}({x})"
-        if parts:
-            if b > 0:
-                parts.append(f"+ {term}")
-            else:
-                parts.append(f"- {term.lstrip('-')}")
-        else:
-            parts.append(term)
-    # constant term
-    if c != 0:
-        if parts:
-            if c > 0:
-                parts.append(f"+ {c}")
-            else:
-                parts.append(f"- {abs(c)}")
-        else:
-            parts.append(str(c))
-    return " ".join(parts) if parts else "0"
+    return _format_terms([
+        (a, "{value}({x})^2" if abs(a) != 1 else "({x})^2"),
+        (b, "{value}({x})" if abs(b) != 1 else "({x})"),
+        (c, "{value}"),
+    ])
 
 
 def _format_simplified(a: int, b: int, c: int, x: int) -> str:
     """Write the simplified expression after evaluating powers, e.g., 8 + 6 + 1."""
     x2 = x * x
-    parts = []
-    # x^2 term
-    if a != 0:
-        val = a * x2
-        parts.append(str(val))
-    # x term
-    if b != 0:
-        val = b * x
-        term = str(val)
-        if parts:
-            if val >= 0:
-                parts.append(f"+ {term}")
-            else:
-                parts.append(f"- {abs(val)}")
-        else:
-            parts.append(term)
-    # constant term
-    if c != 0:
-        if parts:
-            if c > 0:
-                parts.append(f"+ {c}")
-            else:
-                parts.append(f"- {abs(c)}")
-        else:
-            parts.append(str(c))
-    return " ".join(parts) if parts else "0"
+    return _format_terms([
+        (a * x2, "{value}"),
+        (b * x, "{value}"),
+        (c, "{value}"),
+    ])
 
 
 @dataclass(frozen=True)
@@ -118,10 +63,6 @@ class Polynomial:
     a: int
     b: int
     c: int
-
-    def __post_init__(self):
-        if not isinstance(self.a, int) or not isinstance(self.b, int) or not isinstance(self.c, int):
-            raise ValueError("coefficients must be whole numbers")
 
     def __str__(self) -> str:
         return _format_polynomial(self.a, self.b, self.c)
@@ -165,13 +106,13 @@ def solve(problem: Evaluation) -> list[Step]:
     steps: list[Step] = []
 
     # Step 1: Substitute x
-    steps.append(Step("Substitute x.", problem.substituted()))
+    steps.append(Step(f"Substitute {problem.x} for x.", problem.substituted()))
 
-    # Step 2: Evaluate powers
-    steps.append(Step("Evaluate powers.", problem.simplified()))
+    # Step 2: Evaluate powers and products
+    steps.append(Step("Work out the powers and products.", problem.simplified()))
 
     # Step 3: Final answer
-    steps.append(Step("Add.", str(problem.answer())))
+    steps.append(Step("Add and subtract from left to right.", str(problem.answer())))
 
     return steps
 
@@ -189,18 +130,18 @@ def _nonzero(rng: random.Random, limit: int) -> int:
 def new_problem(level: int, rng: random.Random) -> Evaluation:
     """Generate a random evaluation problem.
 
-    Every problem has an x^2 term (a != 0).
+    Every problem has an x^2 term (a != 0) and a linear term (b != 0).
+    x is never 0.
     The answer is between -100 and 100.
     """
     if level != 1:
         raise ValueError(f"unknown level: {level}")
 
     while True:
-        # a != 0 for quadratic term
         a = _nonzero(rng, 5)
-        b = rng.randint(-5, 5)
+        b = _nonzero(rng, 5)
         c = rng.randint(-5, 5)
-        x = rng.randint(-5, 5)
+        x = _nonzero(rng, 5)
 
         f = Polynomial(a, b, c)
         ans = f.evaluate(x)
