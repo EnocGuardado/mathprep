@@ -197,7 +197,10 @@ def _solve_radical_both_sides(problem: RadicalBothSides) -> list[Step]:
     true_lhs_val = abs(true_rhs)
     true_lhs_inner = true_sol + problem.b
     step7_instr = f"Check x = {true_sol} in the original equation."
-    step7_result = f"sqrt({true_lhs_inner}) = {true_lhs_val} and {_format_x_plus_d(true_sol, problem.d)} = {true_rhs}, so x = {true_sol}"
+    step7_result = (
+        f"sqrt({true_lhs_inner}) = {true_lhs_val} and "
+        f"{_format_x_plus_d(true_sol, problem.d)} = {true_rhs}, so x = {true_sol}"
+    )
 
     return [
         Step(step1_instr, step1_result),
